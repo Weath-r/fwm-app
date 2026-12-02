@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ClockIcon, ShieldCheckIcon } from "@heroicons/react/24/solid";
 import { WeatherWarnings } from "@/types";
 import { useT } from "@/i18n/client";
-import { timeOnlyUtil } from "@/utils/dateTimeUtils";
+import { utcTimeOnlyInAthens } from "@/utils/dateTimeUtils";
 import HazardIcon from "@/components/Warnings/components/HazardIcon";
 
 export type LocationSummary = {
@@ -105,8 +105,8 @@ export default function HomepageWarningsSectionView({
                                 <div className="ml-auto flex shrink-0 items-center gap-1 text-xs text-primary/50">
                                     <ClockIcon className="size-3" />
                                     <span>
-                                        {timeOnlyUtil(warning.start_date)} –{" "}
-                                        {timeOnlyUtil(warning.end_date)}
+                                        {utcTimeOnlyInAthens(warning.start_date)} –{" "}
+                                        {utcTimeOnlyInAthens(warning.end_date)}
                                     </span>
                                 </div>
                             </div>

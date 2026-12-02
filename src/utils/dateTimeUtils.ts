@@ -9,6 +9,22 @@ dayjs.extend(customParseFormat);
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
+export const ATHENS_TIMEZONE = "Europe/Athens";
+
+const utcInAthens = (inputDate: Date | string) => dayjs.utc(inputDate).tz(ATHENS_TIMEZONE);
+
+export const utcTimeOnlyInAthens = (inputDate: Date | string): string => {
+    return utcInAthens(inputDate).format("HH:mm");
+};
+
+export const utcDateNoTimeInAthens = (inputDate: Date | string): string => {
+    return utcInAthens(inputDate).format("DD/MM/YYYY");
+};
+
+export const utcDateWithTimeInAthens = (inputDate: Date | string): string => {
+    return utcInAthens(inputDate).format("DD.MM.YY, HH:mm");
+};
+
 export async function setDayjsLocale(locale: string) {
     if (locale === "el") {
         await import("dayjs/locale/el");
@@ -34,7 +50,7 @@ export const dayWithNameNoMonthUtil = (inputDate: Date | string): string => {
     return dayjs(inputDate).format("dddd, DD");
 };
 
-export const dayWithNameUtilWithCustom = (inputDate: Date|string): string => {
+export const dayWithNameUtilWithCustom = (inputDate: Date | string): string => {
     return dayjs(inputDate, ["DD-MM-YYYY"]).format("ddd, DD");
 };
 
@@ -50,7 +66,7 @@ export const dateWithNameTime = (inputDate: Date | string): string => {
     return dayjs(inputDate).format("ddd, MMM DD, HH:mm");
 };
 
-export const dateWithMsToDay = (inputDate: number|string):string => {
+export const dateWithMsToDay = (inputDate: number | string): string => {
     return dayjs(inputDate).format("DD/MM");
 };
 
@@ -58,11 +74,11 @@ export const dateWithTime = (inputDate: Date | string): string => {
     return dayjs(inputDate).format("DD.MM.YY, HH:mm");
 };
 
-export const dateObjectWithMonthYear = (inputDate: string):dayjs.Dayjs => {
+export const dateObjectWithMonthYear = (inputDate: string): dayjs.Dayjs => {
     return dayjs(inputDate, ["M-YYYY"]);
 };
 
-export const dateObjectInputDDMMYY = (inputDate: string):dayjs.Dayjs => {
+export const dateObjectInputDDMMYY = (inputDate: string): dayjs.Dayjs => {
     return dayjs(inputDate, ["DD/MM/YYYY"]);
 };
 
