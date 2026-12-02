@@ -12,7 +12,7 @@ import HazardIcon from "./HazardIcon";
 import SvgInline from "@/components/Common/SvgInline";
 
 import { useState } from "react";
-import { timeOnlyUtil, fullDateNoTime } from "@/utils/dateTimeUtils";
+import { utcTimeOnlyInAthens, utcDateNoTimeInAthens } from "@/utils/dateTimeUtils";
 import { printIssuedByUser } from "../utils/warningsHelpers";
 
 type TableDataProps = {
@@ -36,8 +36,10 @@ const createColumns = (i18n: any, selectedLanguage: string) => {
             cell: (info) => {
                 return (
                     <p>
-                        {fullDateNoTime(info.getValue())}{" "}
-                        <span className="block opacity-60">{timeOnlyUtil(info.getValue())}</span>
+                        {utcDateNoTimeInAthens(info.getValue())}{" "}
+                        <span className="block opacity-60">
+                            {utcTimeOnlyInAthens(info.getValue())}
+                        </span>
                     </p>
                 );
             },
@@ -103,8 +105,10 @@ const createColumns = (i18n: any, selectedLanguage: string) => {
             cell: (info) => {
                 return (
                     <p>
-                        {fullDateNoTime(info.getValue())}{" "}
-                        <span className="block opacity-60">{timeOnlyUtil(info.getValue())}</span>
+                        {utcDateNoTimeInAthens(info.getValue())}{" "}
+                        <span className="block opacity-60">
+                            {utcTimeOnlyInAthens(info.getValue())}
+                        </span>
                     </p>
                 );
             },
@@ -118,8 +122,10 @@ const createColumns = (i18n: any, selectedLanguage: string) => {
             cell: (info) => {
                 return (
                     <p>
-                        {fullDateNoTime(info.getValue())}{" "}
-                        <span className="block opacity-60">{timeOnlyUtil(info.getValue())}</span>
+                        {utcDateNoTimeInAthens(info.getValue())}{" "}
+                        <span className="block opacity-60">
+                            {utcTimeOnlyInAthens(info.getValue())}
+                        </span>
                     </p>
                 );
             },
