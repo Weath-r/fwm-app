@@ -1,11 +1,9 @@
-import dayjs from "@/utils/dateTimeUtils";
+import dayjs, { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
 import { ForecastStructure } from "@/types";
 
 // The BE always returns forecast timestamps as the station's local time
 // (currently always Europe/Athens, since all stations are Greek), regardless
 // of the offset/"Z" suffix on the wire.
-
-const FORECAST_TIMEZONE = "Europe/Athens";
 
 export type NormalizedHourlyForecast = {
     time: number;
@@ -26,7 +24,7 @@ export type DailyForecastExtremes = {
 };
 
 export const greekDayKey = (input: string | number): string =>
-    dayjs.tz(input, FORECAST_TIMEZONE).format("DD/MM/YYYY");
+    dayjs.tz(input, GREECE_TIMEZONE).format("DD/MM/YYYY");
 
 export const normalizeForecastHourly = (
     forecast: ForecastStructure | null | undefined
@@ -35,7 +33,7 @@ export const normalizeForecastHourly = (
 
     const { hourly } = forecast;
     return hourly.time.map((time, index) => ({
-        time: dayjs.tz(time, FORECAST_TIMEZONE).valueOf(),
+        time: dayjs.tz(time, GREECE_TIMEZONE).valueOf(),
         temperature: hourly.temperature_2m[index],
         dewpoint: hourly.dew_point_2m[index],
         windspd: hourly.wind_speed_10m[index],

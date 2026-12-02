@@ -1,7 +1,7 @@
 import CityWeatherCard, {
     type CityWeatherCardProps,
 } from "@/components/Home/MajorCities/CityWeatherCard";
-import dayjs from "@/utils/dateTimeUtils";
+import dayjs, { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
 import { DataService } from "@/services/DataService";
 import { getLatestReadings } from "@/services/getLatestReadings";
 import { calculateWindToBft } from "@/utils/weatherConvertUnits";
@@ -30,14 +30,12 @@ type BuildCityCardProps = {
     lng: string;
 };
 
-const FORECAST_TIMEZONE = "Europe/Athens";
-
 function pickForecastSlots(
     forecast: ForecastStructure | undefined
 ): CityWeatherCardProps["forecast"] {
     if (!forecast) return [];
 
-    const now = dayjs().tz(FORECAST_TIMEZONE);
+    const now = dayjs().tz(GREECE_TIMEZONE);
     const todayStart = now.startOf("day");
     const nowMs = now.valueOf();
     const tomorrowStartMs = todayStart.add(1, "day").valueOf();
@@ -50,14 +48,14 @@ function pickForecastSlots(
     return Array.from({ length: 4 }, (_item, slotIndex) => {
         const targetMs = nextCanonicalMs + slotIndex * 6 * 3600 * 1000;
         const closest = forecast.hourly.time.reduce((best, entry) =>
-            Math.abs(dayjs.tz(entry, FORECAST_TIMEZONE).valueOf() - targetMs) <
-            Math.abs(dayjs.tz(best, FORECAST_TIMEZONE).valueOf() - targetMs)
+            Math.abs(dayjs.tz(entry, GREECE_TIMEZONE).valueOf() - targetMs) <
+            Math.abs(dayjs.tz(best, GREECE_TIMEZONE).valueOf() - targetMs)
                 ? entry
                 : best
         );
 
         const closestIndex = forecast.hourly.time.indexOf(closest);
-        const hour = dayjs(targetMs).tz(FORECAST_TIMEZONE).hour();
+        const hour = dayjs(targetMs).tz(GREECE_TIMEZONE).hour();
 
         const isTomorrow = targetMs >= tomorrowStartMs;
         const timeLabel = isTomorrow

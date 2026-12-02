@@ -9,20 +9,20 @@ dayjs.extend(customParseFormat);
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
-export const ATHENS_TIMEZONE = "Europe/Athens";
+export const GREECE_TIMEZONE = "Europe/Athens";
 
-const utcInAthens = (inputDate: Date | string) => dayjs.utc(inputDate).tz(ATHENS_TIMEZONE);
+const utcInGreeceTz = (inputDate: Date | string) => dayjs.utc(inputDate).tz(GREECE_TIMEZONE);
 
-export const utcTimeOnlyInAthens = (inputDate: Date | string): string => {
-    return utcInAthens(inputDate).format("HH:mm");
+export const utcTimeOnlyInGreeceTz = (inputDate: Date | string): string => {
+    return utcInGreeceTz(inputDate).format("HH:mm");
 };
 
-export const utcDateNoTimeInAthens = (inputDate: Date | string): string => {
-    return utcInAthens(inputDate).format("DD/MM/YYYY");
+export const utcDateNoTimeInGreeceTz = (inputDate: Date | string): string => {
+    return utcInGreeceTz(inputDate).format("DD/MM/YYYY");
 };
 
-export const utcDateWithTimeInAthens = (inputDate: Date | string): string => {
-    return utcInAthens(inputDate).format("DD.MM.YY, HH:mm");
+export const utcDateWithTimeInGreeceTz = (inputDate: Date | string): string => {
+    return utcInGreeceTz(inputDate).format("DD.MM.YY, HH:mm");
 };
 
 export async function setDayjsLocale(locale: string) {

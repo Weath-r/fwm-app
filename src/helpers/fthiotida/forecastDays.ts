@@ -1,11 +1,9 @@
-import dayjs from "@/utils/dateTimeUtils";
+import dayjs, { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
 import {
     FthiotidaForecastEntrySchema,
     FthiotidaForecastRecordSchema,
     type FthiotidaForecastEntry,
 } from "@/schemas/FthiotidaForecasts";
-
-export const ATHENS_TIMEZONE = "Europe/Athens";
 
 export type FthiotidaForecastDay = {
     id: number;
@@ -61,7 +59,7 @@ export const selectForecastDays = (
     days: FthiotidaForecastDay[],
     now: Date = new Date()
 ): FthiotidaForecastSelection => {
-    const today = dayjs(now).tz(ATHENS_TIMEZONE);
+    const today = dayjs(now).tz(GREECE_TIMEZONE);
     const findDay = (date: string) => days.find((day) => day.forecastDate === date) ?? null;
     return {
         today: findDay(today.format("YYYY-MM-DD")),

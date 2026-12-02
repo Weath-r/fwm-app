@@ -1,4 +1,4 @@
-import { utcDateWithTimeInAthens } from "@/utils/dateTimeUtils";
+import { utcDateWithTimeInGreeceTz } from "@/utils/dateTimeUtils";
 
 import HazardIcon from "./components/HazardIcon";
 import * as Accordion from "@radix-ui/react-accordion";
@@ -38,8 +38,8 @@ export default function WarningsPanel({ warnings, i18n }: Readonly<WarningsPanel
                 </div>
                 <Accordion.Root type="single" defaultValue="item-1">
                     {elem.warnings.map((warning, subIndex) => {
-                        const startingDate = utcDateWithTimeInAthens(warning.start_date);
-                        const endingDate = utcDateWithTimeInAthens(warning.end_date);
+                        const startingDate = utcDateWithTimeInGreeceTz(warning.start_date);
+                        const endingDate = utcDateWithTimeInGreeceTz(warning.end_date);
                         const theme =
                             warning.level_id.id > 1
                                 ? {

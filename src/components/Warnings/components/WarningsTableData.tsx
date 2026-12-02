@@ -12,7 +12,7 @@ import HazardIcon from "./HazardIcon";
 import SvgInline from "@/components/Common/SvgInline";
 
 import { useState } from "react";
-import { utcTimeOnlyInAthens, utcDateNoTimeInAthens } from "@/utils/dateTimeUtils";
+import { utcTimeOnlyInGreeceTz, utcDateNoTimeInGreeceTz } from "@/utils/dateTimeUtils";
 import { printIssuedByUser } from "../utils/warningsHelpers";
 
 type TableDataProps = {
@@ -36,9 +36,9 @@ const createColumns = (i18n: any, selectedLanguage: string) => {
             cell: (info) => {
                 return (
                     <p>
-                        {utcDateNoTimeInAthens(info.getValue())}{" "}
+                        {utcDateNoTimeInGreeceTz(info.getValue())}{" "}
                         <span className="block opacity-60">
-                            {utcTimeOnlyInAthens(info.getValue())}
+                            {utcTimeOnlyInGreeceTz(info.getValue())}
                         </span>
                     </p>
                 );
@@ -105,9 +105,9 @@ const createColumns = (i18n: any, selectedLanguage: string) => {
             cell: (info) => {
                 return (
                     <p>
-                        {utcDateNoTimeInAthens(info.getValue())}{" "}
+                        {utcDateNoTimeInGreeceTz(info.getValue())}{" "}
                         <span className="block opacity-60">
-                            {utcTimeOnlyInAthens(info.getValue())}
+                            {utcTimeOnlyInGreeceTz(info.getValue())}
                         </span>
                     </p>
                 );
@@ -122,9 +122,9 @@ const createColumns = (i18n: any, selectedLanguage: string) => {
             cell: (info) => {
                 return (
                     <p>
-                        {utcDateNoTimeInAthens(info.getValue())}{" "}
+                        {utcDateNoTimeInGreeceTz(info.getValue())}{" "}
                         <span className="block opacity-60">
-                            {utcTimeOnlyInAthens(info.getValue())}
+                            {utcTimeOnlyInGreeceTz(info.getValue())}
                         </span>
                     </p>
                 );

@@ -1,9 +1,8 @@
 import { DataService } from "@/services/DataService";
 import { WeatherWarnings } from "@/types";
 import { translatedContent } from "@/utils/transformTranslations";
-import HomepageWarningsSectionView, {
-    type LocationSummary,
-} from "@/components/Home/Warnings/HomepageWarningsSectionView";
+import HomepageWarningsSectionView from "@/components/Home/Warnings/HomepageWarningsSectionView";
+import { buildHomepageWarnings } from "@/components/Home/Warnings/helpers/buildHomepageWarnings";
 
 type HomepageWarningsSectionProps = {
     lng: string;
@@ -34,28 +33,6 @@ function normalizeWarnings(warnings: WeatherWarnings[], language: string): Weath
     });
 }
 
-function summarizeLocations(activeWarnings: WeatherWarnings[]): LocationSummary[] {
-    const locationMap = activeWarnings.reduce<Record<string, LocationSummary>>(
-        (accumulator, warning) => {
-            const locationLabel = warning.warning_location_id.label;
-            if (
-                !accumulator[locationLabel] ||
-                warning.level_id.id > accumulator[locationLabel].levelId
-            ) {
-                accumulator[locationLabel] = {
-                    label: locationLabel,
-                    color: warning.level_id.color,
-                    level: warning.level_id.label,
-                    levelId: warning.level_id.id,
-                };
-            }
-            return accumulator;
-        },
-        {}
-    );
-    return Object.values(locationMap);
-}
-
 export default async function HomepageWarningsSection({ lng }: HomepageWarningsSectionProps) {
     const dataService = new DataService();
     const warnings = await dataService
@@ -63,14 +40,7 @@ export default async function HomepageWarningsSection({ lng }: HomepageWarningsS
         .then((data) => normalizeWarnings(data, lng))
         .catch(() => [] as WeatherWarnings[]);
 
-    const activeWarnings = warnings.filter((warning) => warning.level_id.id >= 1);
-    const locationSummaries = summarizeLocations(activeWarnings);
+    const model = buildHomepageWarnings(warnings, new Date(), lng);
 
-    return (
-        <HomepageWarningsSectionView
-            lng={lng}
-            activeWarnings={activeWarnings}
-            locationSummaries={locationSummaries}
-        />
-    );
+    return <HomepageWarningsSectionView lng={lng} model={model} />;
 }
