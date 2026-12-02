@@ -13,25 +13,25 @@ import {
     dateObjectInputDDMMYY,
     dateOnlyMonthYear,
     setDayjsLocale,
-    utcTimeOnlyInAthens,
-    utcDateNoTimeInAthens,
-    utcDateWithTimeInAthens,
+    utcTimeOnlyInGreeceTz,
+    utcDateNoTimeInGreeceTz,
+    utcDateWithTimeInGreeceTz,
 } from "../dateTimeUtils";
 
 describe("dateTimeUtils", () => {
     describe("UTC to Athens formatters", () => {
         it("should treat a value without offset as UTC and convert to Athens winter time", () => {
-            expect(utcTimeOnlyInAthens("2026-11-28T22:01:00")).toBe("00:01");
-            expect(utcDateNoTimeInAthens("2026-11-28T22:01:00")).toBe("29/11/2026");
-            expect(utcDateWithTimeInAthens("2026-11-29T22:00:00")).toBe("30.11.26, 00:00");
+            expect(utcTimeOnlyInGreeceTz("2026-11-28T22:01:00")).toBe("00:01");
+            expect(utcDateNoTimeInGreeceTz("2026-11-28T22:01:00")).toBe("29/11/2026");
+            expect(utcDateWithTimeInGreeceTz("2026-11-29T22:00:00")).toBe("30.11.26, 00:00");
         });
 
         it("should apply daylight saving time in summer", () => {
-            expect(utcTimeOnlyInAthens("2026-07-15T09:00:00")).toBe("12:00");
+            expect(utcTimeOnlyInGreeceTz("2026-07-15T09:00:00")).toBe("12:00");
         });
 
         it("should accept values that already carry a UTC suffix", () => {
-            expect(utcTimeOnlyInAthens("2026-11-29T03:50:01.525Z")).toBe("05:50");
+            expect(utcTimeOnlyInGreeceTz("2026-11-29T03:50:01.525Z")).toBe("05:50");
         });
     });
 

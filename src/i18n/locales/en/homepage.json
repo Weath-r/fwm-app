@@ -8,7 +8,21 @@
         "heading": "Weather warnings",
         "viewAll": "View all",
         "noWarnings": "No active warnings",
-        "allClear": "All areas are clear for the next hours."
+        "allClear": "All areas are clear for the next hours.",
+        "active": "In effect",
+        "upcoming": "Expected",
+        "today": "today",
+        "tomorrow": "tomorrow",
+        "midnight": "midnight",
+        "until": "until {{time}}",
+        "and": "and",
+        "riskLevel": "{{level}} risk level",
+        "hazardsIn_one": "{{count}} hazard in {{regions}}",
+        "hazardsIn_other": "{{count}} hazards in {{regions}}",
+        "more_one": "+{{count}} more warning",
+        "more_other": "+{{count}} more warnings",
+        "lastUpdated": "EMY - last updated {{time}}",
+        "details": "Details"
     },
     "liveNetwork": {
         "heading": "Weather station network",

@@ -1,3 +1,4 @@
+import { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
 import * as SunCalc from "suncalc";
 
 export type SunTimes = {
@@ -61,7 +62,7 @@ export const formatClockTime = (timestamp: number): string =>
         hour: "2-digit",
         minute: "2-digit",
         hourCycle: "h23",
-        timeZone: "Europe/Athens",
+        timeZone: GREECE_TIMEZONE,
     }).format(timestamp);
 
 export const daylightProgress = (now: number, sunrise: number, sunset: number): number =>

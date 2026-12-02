@@ -1,9 +1,6 @@
 import { getFthiotidaForecasts } from "@/services/getFthiotidaForecasts";
-import {
-    ATHENS_TIMEZONE,
-    selectForecastDays,
-    type FthiotidaForecastDay,
-} from "@/helpers/fthiotida/forecastDays";
+import { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
+import { selectForecastDays, type FthiotidaForecastDay } from "@/helpers/fthiotida/forecastDays";
 import { buildDayModel } from "@/helpers/fthiotida/sectionModel";
 import FthiotidaSectionView, { type FthiotidaDay } from "./FthiotidaSectionView";
 
@@ -16,7 +13,7 @@ const formatForecastDate = (forecastDate: string, lng: string): string =>
         weekday: "long",
         day: "numeric",
         month: "long",
-        timeZone: ATHENS_TIMEZONE,
+        timeZone: GREECE_TIMEZONE,
     }).format(new Date(`${forecastDate}T12:00:00Z`));
 
 const toDay = (day: FthiotidaForecastDay | null, lng: string): FthiotidaDay | null =>
