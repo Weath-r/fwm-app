@@ -11,6 +11,7 @@ export const BlogPostSchema = z.object({
     slug: z.string().min(1),
     title: z.string().min(1),
     published_date: z.string().min(1),
+    date_updated: z.string().nullable(),
     featured: z.boolean(),
     tags: z.array(z.string()).nullable(),
     cover_image: z.string().min(1),

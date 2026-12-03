@@ -438,7 +438,7 @@ export class DataService {
 
     // Blog filter builders
     private buildBlogPostFields = (): string =>
-        "id,slug,title,published_date,featured,tags,cover_image,content,author_name,category.id,category.label,category.slug";
+        "id,slug,title,published_date,date_updated,featured,tags,cover_image,content,author_name,category.id,category.label,category.slug";
 
     private buildBlogPostsFilter = (): string => {
         const filter = "filter[_and][0][status][_eq]=published&sort=-published_date";

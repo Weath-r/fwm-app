@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BlogPost } from "@/types";
 import { assetUrl } from "@/helpers/assetsHandling";
 import {
+    blogPostUpdatedDay,
     formatBlogDate,
     formatReadingTime,
     readingTime,
@@ -18,6 +19,8 @@ type BlogPostPageProps = {
 };
 
 export default function BlogPostPage({ post, relatedPosts }: BlogPostPageProps) {
+    const updatedDay = blogPostUpdatedDay(post);
+
     return (
         <main className="container mx-auto px-4 py-10 md:py-14">
             <nav className="mx-auto flex max-w-3xl items-center gap-2 text-sm text-primary/50">
@@ -51,10 +54,20 @@ export default function BlogPostPage({ post, relatedPosts }: BlogPostPageProps) 
                     </span>
                     <span className="font-medium text-primary/70">{post.author_name}</span>
                     <span>·</span>
-                    <span>{formatBlogDate(post.published_date)}</span>
+                    <time dateTime={post.published_date}>
+                        {formatBlogDate(post.published_date)}
+                    </time>
                     <span>·</span>
                     <span>{formatReadingTime(readingTime(post.content))}</span>
                 </div>
+                {updatedDay && (
+                    <p className="mt-3 text-sm text-primary/50">
+                        Ενημερώθηκε στις{" "}
+                        <time dateTime={updatedDay} className="font-medium text-primary/70">
+                            {formatBlogDate(updatedDay)}
+                        </time>
+                    </p>
+                )}
             </div>
 
             <article className="mx-auto mt-8 max-w-3xl">
