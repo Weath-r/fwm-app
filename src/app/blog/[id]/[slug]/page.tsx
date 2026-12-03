@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import BlogPostPage from "@/components/Blog/BlogPostPage";
 import { getBlogPostById } from "@/services/getBlogPostById";
 import { getBlogPosts } from "@/services/getBlogPosts";
-import { postExcerpt } from "@/helpers/blog/blogHelpers";
+import JsonLd from "@/components/Seo/JsonLd";
+import { blogPostLastModified, postExcerpt } from "@/helpers/blog/blogHelpers";
 import { assetUrl } from "@/helpers/assetsHandling";
+import { buildBlogPostingSchema } from "@/helpers/seo/structuredData";
 import configuration from "@/app/appConfig";
 
 type BlogPostRouteProps = {
@@ -19,18 +21,25 @@ export async function generateMetadata({ params }: BlogPostRouteProps) {
     }
 
     const description = postExcerpt(post.content);
+    const pageUrl = `${configuration.metadata.site_url}/blog/${post.id}/${post.slug}`;
 
     return {
         title: post.title,
         description,
+        alternates: {
+            canonical: pageUrl,
+        },
         openGraph: {
             title: post.title,
             description,
-            url: `${configuration.metadata.site_url}/blog/${post.id}/${post.slug}`,
+            url: pageUrl,
             siteName: configuration.metadata.site_name,
             images: [{ url: assetUrl(post.cover_image) }],
             locale: "el",
             type: "article",
+            publishedTime: post.published_date,
+            modifiedTime: blogPostLastModified(post).toISOString(),
+            tags: post.tags ?? undefined,
         },
         twitter: {
             card: "summary_large_image",
@@ -55,5 +64,22 @@ export default async function BlogPostRoute({ params }: BlogPostRouteProps) {
         )
         .slice(0, 3);
 
-    return <BlogPostPage post={post} relatedPosts={relatedPosts} />;
+    return (
+        <>
+            <JsonLd
+                data={buildBlogPostingSchema({
+                    headline: post.title,
+                    description: postExcerpt(post.content),
+                    pagePath: `/blog/${post.id}/${post.slug}`,
+                    imageUrl: assetUrl(post.cover_image),
+                    datePublished: post.published_date,
+                    dateModified: blogPostLastModified(post).toISOString(),
+                    authorName: post.author_name,
+                    section: post.category.label,
+                    keywords: post.tags,
+                })}
+            />
+            <BlogPostPage post={post} relatedPosts={relatedPosts} />
+        </>
+    );
 }

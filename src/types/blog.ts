@@ -9,6 +9,7 @@ export type BlogPost = {
     slug: string;
     title: string;
     published_date: string;
+    date_updated: string | null;
     featured: boolean;
     tags: string[] | null;
     cover_image: string;

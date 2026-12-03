@@ -4,6 +4,7 @@ import configuration from "./appConfig";
 import { getWeatherStations } from "@/services/getWeatherStations";
 import { getBlogPosts } from "@/services/getBlogPosts";
 import { urlStationName } from "@/helpers/createStationName";
+import { blogPostLastModified } from "@/helpers/blog/blogHelpers";
 
 type SitemapEntry = MetadataRoute.Sitemap[0];
 type EntryOptions = Pick<SitemapEntry, "lastModified" | "changeFrequency" | "priority">;
@@ -121,7 +122,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
         const blogPostEntries: MetadataRoute.Sitemap = posts.map((post) => ({
             url: `${configuration.metadata.site_url}/blog/${post.id}/${post.slug}`,
-            lastModified: new Date(post.published_date),
+            lastModified: blogPostLastModified(post),
             changeFrequency: "monthly",
             priority: 0.6,
         }));

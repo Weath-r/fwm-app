@@ -138,6 +138,37 @@ export function buildBreadcrumbSchema(items: BreadcrumbItem[]): SchemaObject {
     };
 }
 
+export function buildBlogPostingSchema(params: {
+    headline: string;
+    description: string;
+    pagePath: string;
+    imageUrl: string;
+    datePublished: string;
+    dateModified: string;
+    authorName: string;
+    section: string;
+    keywords: string[] | null;
+}): SchemaObject {
+    const pageUrl = absoluteUrl(params.pagePath);
+
+    return {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: params.headline,
+        description: params.description,
+        url: pageUrl,
+        mainEntityOfPage: pageUrl,
+        image: [params.imageUrl],
+        inLanguage: "el",
+        datePublished: params.datePublished,
+        dateModified: params.dateModified,
+        articleSection: params.section,
+        ...(params.keywords?.length ? { keywords: params.keywords.join(", ") } : {}),
+        author: { "@type": "Organization", name: params.authorName, url: SITE_URL },
+        publisher: buildOrganizationSchema(),
+    };
+}
+
 export function buildAboutPageSchema(params: {
     lng: string;
     name: string;
