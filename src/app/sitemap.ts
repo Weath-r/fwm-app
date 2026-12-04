@@ -85,6 +85,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 priority: 0.5,
             }
         ),
+        ...bilingualEntries(
+            `${configuration.metadata.site_url}/en/privacy`,
+            `${configuration.metadata.site_url}/el/privacy`,
+            {
+                lastModified: now,
+                changeFrequency: "yearly",
+                priority: 0.2,
+            }
+        ),
         {
             url: `${configuration.metadata.site_url}/blog`,
             lastModified: now,
