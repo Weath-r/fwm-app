@@ -468,7 +468,7 @@
         <tr><th>Layer</th><th>Tooling</th><th>What it answers</th></tr>
         <tr><td><strong>Lab</strong> (during development)</td><td>Chrome DevTools Performance at 4× CPU throttle; Rendering → Paint flashing, Layer borders, Frame rendering stats; Layers panel. Real devices: mid-range Android via <code>chrome://inspect</code>, iPhone via Safari Web Inspector Timelines</td><td>Does it hit the pass criteria on weak hardware?</td></tr>
         <tr><td><strong>Automated</strong> (preview deploys, optional)</td><td>Lighthouse CI with CLS/TBT budgets on <code>/[lng]</code>; Playwright + Chrome DevTools Protocol trace: 10 s idle + one area tap, fail on dropped frames or long tasks</td><td>Did a change regress it?</td></tr>
-        <tr><td><strong>Field</strong> (production)</td><td><code>useReportWebVitals</code> from <code>next/web-vitals</code> sends INP/CLS/LCP to <strong>PostHog</strong> (already installed), tagged with route and tier; <code>PerformanceObserver('long-animation-frame')</code> while the section is visible, sampled at about 10%</td><td>Is it smooth for real users, per tier?</td></tr>
+        <tr><td><strong>Field</strong> (production)</td><td><code>useReportWebVitals</code> from <code>next/web-vitals</code> sends INP/CLS/LCP to <strong>Umami</strong> as custom events (<code>umami.track("web-vital", …)</code>), tagged with route and tier; <code>PerformanceObserver('long-animation-frame')</code> while the section is visible, sampled at about 10%</td><td>Is it smooth for real users, per tier?</td></tr>
     </table>
     <p class="note"><strong>Pass criteria (go/no-go for the spike):</strong> no idle frame over 16 ms, at most 2 dropped frames per camera move, INP &lt; 200 ms, CLS 0, layer memory within budget.</p>
 
@@ -2868,12 +2868,12 @@ const DIAGRAMS = {
         browser["Browser<br/>client components, stores,<br/>Leaflet / MapLibre maps"]
         server -->|"HTML + RSC payload"| browser
     end
-    posthog["PostHog analytics"]
+    umami["Umami analytics<br/>self-hosted, stats.myweathr.com"]
     crawlers -->|"writes weather_data,<br/>warnings, stations"| directus
     pyservice -->|"uploads forecast JSON assets"| directus
     server -->|"REST (uncached or Data Cache)"| directus
     browser -->|"REST (direct, public role)"| directus
-    browser -.-> posthog`
+    browser -.->|"/u/script.js, /u/api/send<br/>(same origin, routed by nginx)"| umami`
     },
     layering: {
         title: "Frontend layering",
@@ -3245,7 +3245,7 @@ const DIAGRAMS = {
     fix["Simplify: drop particles in Full tier,<br/>reduce animation count, re-measure"]
     s3["3 · Full section behind the flag ✓<br/>area list · card · comparison strip · day switch · tiers ·<br/>full-width layout · marker nudges · wind zones"]
     art["In parallel: relief artwork<br/>DEM → hillshade → clip → AVIF + caps + night lights<br/>+ georeference for geoToSlab"]
-    s4["4 · Launch<br/>revalidation on create live (owner) · TTL → 1h ·<br/>enable flag · watch PostHog vitals for a week"]
+    s4["4 · Launch<br/>revalidation on create live (owner) · TTL → 1h ·<br/>enable flag · watch Umami vitals events for a week"]
     s5["5 · Revamp /fthiotida-forecast<br/>own design · same data layer + components ·<br/>browse past days · remove old components"]
     s1 --> s2 --> gate
     gate -->|"no"| fix --> s2

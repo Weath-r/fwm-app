@@ -1,8 +1,6 @@
 import "../globals.css";
 import { Commissioner } from "next/font/google";
-import { ClientProvider } from "@/providers/clientProvider";
 import Header from "@/components/Header/Header";
-import PostHogPageView from "./PostHogPageView";
 import UmamiScript from "@/components/Analytics/UmamiScript";
 
 import { Suspense } from "react";
@@ -161,15 +159,12 @@ export default async function RootLayout({ children, params }: Readonly<RootLayo
         <html lang={lng} dir={dir(lng)}>
             <body className={fontFamily.className}>
                 <JsonLd data={siteGraph} />
-                <ClientProvider>
-                    <ConfigStoreHydrator featureFlags={featureFlags} menu={menu} />
-                    <DayjsLocaleProvider locale={lng} />
-                    <Suspense fallback={<div>Loading...</div>}>
-                        <PostHogPageView />
-                        <Header></Header>
-                        {children}
-                    </Suspense>
-                </ClientProvider>
+                <ConfigStoreHydrator featureFlags={featureFlags} menu={menu} />
+                <DayjsLocaleProvider locale={lng} />
+                <Suspense fallback={<div>Loading...</div>}>
+                    <Header></Header>
+                    {children}
+                </Suspense>
                 <div id="portal"></div>
                 <UmamiScript />
             </body>

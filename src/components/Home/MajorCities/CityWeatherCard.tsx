@@ -1,7 +1,6 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { usePostHog } from "posthog-js/react";
 import BaseWeatherIcon from "@/components/BaseComponents/BaseWeatherIcon";
 import { useT } from "@/i18n/client";
 import { Measurements } from "@/types/measurements";
@@ -45,7 +44,6 @@ export default function CityWeatherCard({
     const { t } = useT("weather_conditions");
     const { t: tUv } = useT("uv");
     const { t: tAqi } = useT("aqi");
-    const posthog = usePostHog();
 
     const { uvIndex, airQualityIndex } = environmentalConditions;
     const uvCategory = uvIndex !== null ? UVCalculateCategory(uvIndex) : null;
@@ -60,12 +58,6 @@ export default function CityWeatherCard({
             data-umami-event="homepage_city_card_clicked"
             data-umami-event-city={city}
             data-umami-event-href={href}
-            onClick={() =>
-                posthog?.capture("homepage_city_card_clicked", {
-                    city,
-                    href,
-                })
-            }
             className="group flex flex-col rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 h-full"
         >
             <div className="relative h-52 overflow-hidden">
