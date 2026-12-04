@@ -12,7 +12,7 @@ A Next.js weather forecasting and monitoring application with interactive maps, 
 - **State:** Zustand stores, React Context providers
 - **HTTP:** native `fetch` through `DataService` (single chokepoint); Zod validation at the API boundary; optional Next.js Data Cache options per call
 - **i18n:** i18next + react-i18next (en, el)
-- **Analytics:** PostHog
+- **Analytics:** Umami, self-hosted and cookieless (`src/components/Analytics/UmamiScript.tsx`; script and collect endpoint served from `/u/` by nginx-proxy)
 - **Package Manager:** pnpm (enforced via `only-allow` — do not use npm or yarn)
 
 ## Architecture Docs
@@ -54,7 +54,6 @@ src/
 │       ├── layout.tsx
 │       ├── not-found.tsx
 │       ├── [...notFound]/page.tsx          # Catch-all 404
-│       ├── PostHogPageView.tsx
 │       ├── (home)/                         # Home route group
 │       │   ├── layout.tsx                  # Mounts StationsProvider
 │       │   ├── page.tsx
@@ -257,8 +256,7 @@ Copy `.env.example` to `.env.local`:
 ```env
 NEXT_PUBLIC_APP_BASE_URL=
 NEXT_PUBLIC_APP_VERSION=$npm_package_version
-NEXT_PUBLIC_POSTHOG_KEY=
-NEXT_PUBLIC_POSTHOG_HOST=
+NEXT_PUBLIC_UMAMI_WEBSITE_ID=
 NEXT_PUBLIC_FORECAST_JSON_FOLDER=
 NEXT_PUBLIC_ASSETS_VERSION=
 NEXT_PUBLIC_MAPBOX_TOKEN=

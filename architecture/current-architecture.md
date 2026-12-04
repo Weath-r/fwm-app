@@ -29,13 +29,13 @@ flowchart LR
         server -->|"HTML + RSC payload"| browser
     end
 
-    posthog["PostHog analytics"]
+    umami["Umami analytics<br/>self-hosted, stats.myweathr.com"]
 
     crawlers -->|"writes weather_data,<br/>warnings, stations"| directus
     pyservice -->|"uploads forecast JSON assets"| directus
     server -->|"REST (uncached or Data Cache)"| directus
     browser -->|"REST (direct, public role)"| directus
-    browser -.-> posthog
+    browser -.->|"/u/script.js, /u/api/send<br/>(same origin, routed by nginx)"| umami
 ```
 
 Key property: **the browser talks to Directus directly** (base URL is `NEXT_PUBLIC_APP_BASE_URL`,

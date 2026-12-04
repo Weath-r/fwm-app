@@ -100,25 +100,10 @@ const englishVersion = (
                     </p>
                 </div>
                 <div className={cardClass}>
-                    <h4 className={headingClass}>PostHog (being phased out)</h4>
-                    <p>
-                        We are moving from PostHog to Umami. Until the move is complete, the site
-                        also uses{" "}
-                        <ExternalLink href="https://posthog.com/privacy">PostHog</ExternalLink>{" "}
-                        (PostHog Inc., servers in the United States). It stores an identifier in a
-                        cookie and in your browser&apos;s local storage, and records page views and
-                        the clicks listed above. We will remove it and update this page.
-                    </p>
-                </div>
-                <div className={cardClass}>
                     <h4 className={headingClass}>Cookies</h4>
                     <ul className="flex list-disc flex-col gap-1 pl-5">
                         <li>
                             <span className="font-bold">i18next</span>: remembers your language.
-                        </li>
-                        <li>
-                            <span className="font-bold">PostHog</span> (ph_*): visitor identifier,
-                            until PostHog is removed.
                         </li>
                     </ul>
                 </div>
@@ -206,26 +191,10 @@ const greekVersion = (
                     </p>
                 </div>
                 <div className={cardClass}>
-                    <h4 className={headingClass}>PostHog (σε απόσυρση)</h4>
-                    <p>
-                        Μεταφερόμαστε από το PostHog στο Umami. Μέχρι να ολοκληρωθεί η μετάβαση, η
-                        ιστοσελίδα χρησιμοποιεί και το{" "}
-                        <ExternalLink href="https://posthog.com/privacy">PostHog</ExternalLink>{" "}
-                        (PostHog Inc., διακομιστές στις Ηνωμένες Πολιτείες). Αποθηκεύει ένα
-                        αναγνωριστικό σε cookie και στην τοπική αποθήκευση του προγράμματος
-                        περιήγησης, και καταγράφει προβολές σελίδων και τα παραπάνω κλικ. Θα το
-                        αφαιρέσουμε και θα ενημερώσουμε αυτή τη σελίδα.
-                    </p>
-                </div>
-                <div className={cardClass}>
                     <h4 className={headingClass}>Cookies</h4>
                     <ul className="flex list-disc flex-col gap-1 pl-5">
                         <li>
                             <span className="font-bold">i18next</span>: θυμάται τη γλώσσα σας.
-                        </li>
-                        <li>
-                            <span className="font-bold">PostHog</span> (ph_*): αναγνωριστικό
-                            επισκέπτη, μέχρι να αφαιρεθεί το PostHog.
                         </li>
                     </ul>
                 </div>

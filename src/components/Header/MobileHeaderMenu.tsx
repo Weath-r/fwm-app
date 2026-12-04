@@ -2,7 +2,6 @@ import { useConfigurationStore } from "@/stores/configurationStore";
 import * as NavigationMenu from "@radix-ui/react-navigation-menu";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { usePostHog } from "posthog-js/react";
 import SvgInline from "../Common/SvgInline";
 import { useT } from "@/i18n/client";
 import { calculateActiveClass } from "@/helpers/internationalization";
@@ -15,7 +14,6 @@ export default function MobileHeaderMenu() {
 
     const { i18n } = useT("common");
     const selectedLanguage = i18n.language;
-    const posthog = usePostHog();
 
     return (
         <NavigationMenu.Root className="relative z-10 flex w-full justify-end pr-4">
@@ -43,12 +41,6 @@ export default function MobileHeaderMenu() {
                                             data-umami-event="mobile_header_menu_nav_clicked"
                                             data-umami-event-path_name={elem.pathName}
                                             data-umami-event-text={elem.text}
-                                            onClick={() =>
-                                                posthog?.capture("mobile_header_menu_nav_clicked", {
-                                                    pathName: elem.pathName,
-                                                    text: elem.text,
-                                                })
-                                            }
                                         >
                                             {i18n.getFixedT(selectedLanguage, "common")(elem.value)}
                                         </Link>
