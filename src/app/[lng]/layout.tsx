@@ -3,6 +3,7 @@ import { Commissioner } from "next/font/google";
 import { ClientProvider } from "@/providers/clientProvider";
 import Header from "@/components/Header/Header";
 import PostHogPageView from "./PostHogPageView";
+import UmamiScript from "@/components/Analytics/UmamiScript";
 
 import { Suspense } from "react";
 import DayjsLocaleProvider from "@/providers/DayjsLocaleProvider";
@@ -170,6 +171,7 @@ export default async function RootLayout({ children, params }: Readonly<RootLayo
                     </Suspense>
                 </ClientProvider>
                 <div id="portal"></div>
+                <UmamiScript />
             </body>
         </html>
     );

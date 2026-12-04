@@ -23,6 +23,10 @@
         "title": "About the application",
         "description": "Learn more about MyWeathr, your trusted weather app for Greece. Discover our mission to provide accurate forecasts, real-time updates, and alerts."
     },
+    "privacy": {
+        "title": "Privacy",
+        "description": "What MyWeathr records when you use the site: server logs kept for 21 days, cookieless visitor statistics with Umami, and your rights under the GDPR."
+    },
     "stationIndividual": {
         "title": "{{station}} weather now",
         "description": "Live weather data from the {{station}} station, Central Greece. MyWeathr provides real-time updates, forecasts, and local alerts for {{station}}."
@@ -35,7 +39,8 @@
         "home": "Home",
         "stations": "Weather Stations",
         "liveWeatherConditions": "Live Weather Conditions",
-        "aboutUs": "About Us"
+        "aboutUs": "About Us",
+        "privacy": "Privacy"
     },
     "structuredData": {
         "appName": "myWEATHR - Weather app for Central Greece",

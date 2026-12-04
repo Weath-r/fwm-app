@@ -2,6 +2,7 @@ import { getT } from "@/i18n";
 import JsonLd from "@/components/Seo/JsonLd";
 import { buildAboutPageSchema, buildBreadcrumbSchema } from "@/helpers/seo/structuredData";
 import configuration from "@/app/appConfig";
+import Link from "next/link";
 
 type AboutUsParams = {
     params: Promise<{
@@ -328,6 +329,11 @@ export default async function AboutUs(props: AboutUsParams) {
                             <li>Family & Friends - for the support and understanding.</li>
                         </ul>
                     </div>
+                    <p className="my-2 text-sm">
+                        <Link href="/en/privacy" className="text-success">
+                            Privacy: what we record and why
+                        </Link>
+                    </p>
                 </div>
             </div>
         </main>
@@ -598,6 +604,12 @@ export default async function AboutUs(props: AboutUsParams) {
                             <li>Οικογένεια & Φίλοι – για την υποστήριξη και την κατανόησή σας.</li>
                         </ul>
                     </div>
+                    <p className="my-2 text-sm">
+                        Απόρρητο:{" "}
+                        <Link href="/el/privacy" className="text-success">
+                            τι καταγράφουμε και γιατί
+                        </Link>
+                    </p>
                 </div>
             </div>
         </main>

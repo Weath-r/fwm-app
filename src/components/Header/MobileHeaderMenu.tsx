@@ -40,6 +40,9 @@ export default function MobileHeaderMenu() {
                                                     : ""
                                             }`}
                                             href={`/${selectedLanguage}/${elem.pathName}`}
+                                            data-umami-event="mobile_header_menu_nav_clicked"
+                                            data-umami-event-path_name={elem.pathName}
+                                            data-umami-event-text={elem.text}
                                             onClick={() =>
                                                 posthog?.capture("mobile_header_menu_nav_clicked", {
                                                     pathName: elem.pathName,

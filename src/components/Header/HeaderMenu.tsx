@@ -25,6 +25,9 @@ export default function HeaderMenu() {
                     }`}
                     href={`/${selectedLanguage}/${element.pathName}`}
                     key={element.text}
+                    data-umami-event="header_menu_nav_clicked"
+                    data-umami-event-path_name={element.pathName}
+                    data-umami-event-text={element.text}
                     onClick={() =>
                         posthog?.capture("header_menu_nav_clicked", {
                             pathName: element.pathName,

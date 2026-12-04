@@ -57,6 +57,9 @@ export default function CityWeatherCard({
     return (
         <Link
             href={href}
+            data-umami-event="homepage_city_card_clicked"
+            data-umami-event-city={city}
+            data-umami-event-href={href}
             onClick={() =>
                 posthog?.capture("homepage_city_card_clicked", {
                     city,

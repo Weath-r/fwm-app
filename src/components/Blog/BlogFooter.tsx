@@ -21,6 +21,9 @@ export default function BlogFooter() {
                     <Link href="/blog" className="hover:text-primary">
                         Blog
                     </Link>
+                    <Link href="/el/privacy" className="hover:text-primary">
+                        Απόρρητο
+                    </Link>
                 </div>
             </div>
         </footer>

@@ -32,6 +32,11 @@ function StationCard({ card }: { card: StationCardData }) {
     return (
         <Link
             href={card.href}
+            data-umami-event="homepage_station_card_clicked"
+            data-umami-event-station_id={card.id}
+            data-umami-event-station_name={card.translatedName}
+            data-umami-event-prefecture={card.prefectureKey}
+            data-umami-event-href={card.href}
             onClick={() =>
                 posthog?.capture("homepage_station_card_clicked", {
                     stationId: card.id,

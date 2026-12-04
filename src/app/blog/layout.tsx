@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import type { Viewport } from "next";
 import { ClientProvider } from "@/providers/clientProvider";
 import PostHogPageView from "@/app/[lng]/PostHogPageView";
+import UmamiScript from "@/components/Analytics/UmamiScript";
 import configuration from "@/app/appConfig";
 import BlogFooter from "@/components/Blog/BlogFooter";
 
@@ -63,6 +64,7 @@ export default function BlogLayout({ children }: Readonly<BlogLayoutProps>) {
                     {children}
                     <BlogFooter />
                 </ClientProvider>
+                <UmamiScript />
             </body>
         </html>
     );
