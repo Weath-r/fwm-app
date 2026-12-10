@@ -125,5 +125,9 @@
         "length": "{{hours}} h {{minutes}} min of daylight",
         "changeFromYesterday": "{{change}} min vs yesterday",
         "changeShort": "{{change}} min"
+    },
+    "embed": {
+        "mapLink": "Fthiotida weather forecast on myWeathr",
+        "attribution": "See the full forecast on myWeathr"
     }
 }

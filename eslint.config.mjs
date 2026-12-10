@@ -26,6 +26,16 @@ export default [
     },
 
     {
+        files: ["public/**/*.js"],
+        languageOptions: {
+            sourceType: "script",
+            globals: {
+                URL: "readonly",
+            },
+        },
+    },
+
+    {
         plugins: {
             react: reactPlugin,
         },

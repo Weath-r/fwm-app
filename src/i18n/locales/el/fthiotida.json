@@ -125,5 +125,9 @@
         "length": "{{hours}} ώρ. {{minutes}}′ ημέρας",
         "changeFromYesterday": "{{change}}′ από χθες",
         "changeShort": "{{change}}′"
+    },
+    "embed": {
+        "mapLink": "Πρόγνωση καιρού για Φθιώτιδα στο myWeathr",
+        "attribution": "Δείτε την πλήρη πρόγνωση στο myWeathr"
     }
 }

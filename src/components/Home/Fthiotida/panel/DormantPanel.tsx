@@ -5,9 +5,10 @@ import styles from "../fthiotida.module.css";
 
 type DormantPanelProps = {
     lng: string;
+    externalHref?: string;
 };
 
-export default function DormantPanel({ lng }: DormantPanelProps) {
+export default function DormantPanel({ lng, externalHref }: DormantPanelProps) {
     const { t } = useT("fthiotida");
     return (
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
@@ -19,9 +20,20 @@ export default function DormantPanel({ lng }: DormantPanelProps) {
                     {t("dormant.body")}
                 </p>
             </div>
-            <Link href={`/${lng}/weather-map`} className={`${styles.pillButton} shrink-0`}>
-                {t("dormant.live")}
-            </Link>
+            {externalHref ? (
+                <a
+                    href={externalHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${styles.pillButton} shrink-0`}
+                >
+                    {t("dormant.live")}
+                </a>
+            ) : (
+                <Link href={`/${lng}/weather-map`} className={`${styles.pillButton} shrink-0`}>
+                    {t("dormant.live")}
+                </Link>
+            )}
         </div>
     );
 }

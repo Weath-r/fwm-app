@@ -948,6 +948,18 @@
     border-color: var(--on);
 }
 
+.embedMap {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 10px;
+}
+
+.embedMap:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
 .mobilePanel {
     margin: 8px 16px 0;
     padding: 18px;
