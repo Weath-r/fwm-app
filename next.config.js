@@ -3,6 +3,21 @@ const nextConfig = {
     output: "standalone",
     allowedDevOrigins: ["192.168.68.102"],
     poweredByHeader: false,
+    async headers() {
+        return [
+            {
+                source: "/((?!embed(?:/|$)).*)",
+                headers: [
+                    { key: "X-Frame-Options", value: "SAMEORIGIN" },
+                    { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+                ],
+            },
+            {
+                source: "/embed/:path*",
+                headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
+            },
+        ];
+    },
     images: {
         dangerouslyAllowSVG: true,
         // dangerouslyAllowLocalIP: true,

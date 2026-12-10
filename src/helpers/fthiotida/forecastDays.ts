@@ -11,6 +11,8 @@ export type FthiotidaForecastDay = {
     entries: Record<string, FthiotidaForecastEntry>;
 };
 
+export type ForecastSource = "meteogroup" | "iconEu";
+
 export type FthiotidaForecastSelection = {
     today: FthiotidaForecastDay | null;
     tomorrow: FthiotidaForecastDay | null;
@@ -55,14 +57,16 @@ export const parseForecastRecords = (records: unknown[]): FthiotidaForecastDay[]
     );
 };
 
+export const greekDate = (now: Date = new Date(), offsetDays = 0): string =>
+    dayjs(now).tz(GREECE_TIMEZONE).add(offsetDays, "day").format("YYYY-MM-DD");
+
 export const selectForecastDays = (
     days: FthiotidaForecastDay[],
     now: Date = new Date()
 ): FthiotidaForecastSelection => {
-    const today = dayjs(now).tz(GREECE_TIMEZONE);
     const findDay = (date: string) => days.find((day) => day.forecastDate === date) ?? null;
     return {
-        today: findDay(today.format("YYYY-MM-DD")),
-        tomorrow: findDay(today.add(1, "day").format("YYYY-MM-DD")),
+        today: findDay(greekDate(now)),
+        tomorrow: findDay(greekDate(now, 1)),
     };
 };

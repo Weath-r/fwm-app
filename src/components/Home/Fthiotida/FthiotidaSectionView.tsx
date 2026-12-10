@@ -10,6 +10,7 @@ import {
     type FthiotidaDayModel,
 } from "@/helpers/fthiotida/sectionModel";
 import { regionalRange } from "@/helpers/fthiotida/areaSummary";
+import type { ForecastSource } from "@/helpers/fthiotida/forecastDays";
 import DayToggle, { type DayKind } from "./DayToggle";
 import FthiotidaFooter from "./FthiotidaFooter";
 import FthiotidaHeader from "./FthiotidaHeader";
@@ -24,6 +25,7 @@ import styles from "./fthiotida.module.css";
 export type FthiotidaDay = {
     dateLabel: string;
     model: FthiotidaDayModel;
+    source: ForecastSource;
 };
 
 type FthiotidaSectionViewProps = {
@@ -128,6 +130,14 @@ export default function FthiotidaSectionView({ lng, today, tomorrow }: Fthiotida
                 }
                 title={t("title")}
                 creditPrefix={t("creditPrefix")}
+                automatedCredit={
+                    current?.source === "iconEu"
+                        ? {
+                              prefix: t("automatedCredit.prefix"),
+                              source: t("automatedCredit.source"),
+                          }
+                        : undefined
+                }
                 titleId="fthiotida-title"
                 actions={
                     !dormant && (

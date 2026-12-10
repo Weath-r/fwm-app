@@ -745,21 +745,12 @@
     outline-offset: 2px;
 }
 
-.pendingDot,
-.breathingDot {
+.pendingDot {
     border-radius: 50%;
     background: currentColor;
     animation: breath 3s ease-in-out infinite;
-}
-
-.pendingDot {
     width: 7px;
     height: 7px;
-}
-
-.breathingDot {
-    width: 10px;
-    height: 10px;
 }
 
 .body {

@@ -33,6 +33,7 @@ const CONDITION_APPEARANCES = new Map<string, ConditionAppearance>([
     ["sunny", { object: "sun", groundEffect: "sunlight" }],
     ["intermittent_clouds", { object: "sunWithWisp", groundEffect: "sunlight" }],
     ["mostly_cloudy", { object: "sunBehindCloud", groundEffect: "sunlight" }],
+    ["partly_sunny", { object: "sunBehindCloud", groundEffect: "sunlight" }],
     ["cloudy", { object: "cloudy", groundEffect: "cloudShadow" }],
     ["fog", { object: "fog", groundEffect: "snowGlow" }],
     ["showers", { object: "lightRain", groundEffect: "wet" }],

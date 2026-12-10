@@ -15,7 +15,7 @@ type DayToggleProps = {
 export default function DayToggle({ selected, available, onChange }: DayToggleProps) {
     const { t } = useT("fthiotida");
     return (
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col items-start gap-2">
             <div role="group" aria-label={t("dayToggle.label")} className={styles.dayToggle}>
                 {DAYS.map((day) => (
                     <button

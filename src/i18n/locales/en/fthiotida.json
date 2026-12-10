@@ -5,6 +5,10 @@
     },
     "title": "Weather forecast for Fthiotida",
     "creditPrefix": "Forecast by",
+    "automatedCredit": {
+        "prefix": "Automated forecast",
+        "source": "DWD ICON-EU via Open-Meteo"
+    },
     "areaLabel": "{{name}}: high {{high}}°, low {{low}}°",
     "areas": {
         "lamia": "Lamia",
@@ -59,15 +63,16 @@
         "nextSunrise": "Sunrise at {{time}}"
     },
     "dormant": {
-        "eyebrow": "Fthiotida Meteogroup · daily local forecast",
-        "heading": "A new forecast is on its way",
-        "body": "The Fthiotida Meteogroup team is preparing the next local forecast. The map updates automatically as soon as it is published.",
+        "eyebrow": "Local forecast",
+        "heading": "The forecast isn't available right now",
+        "body": "Please check back shortly, or see live conditions from our stations.",
         "live": "See live conditions"
     },
     "conditions": {
         "sunny": "Sunny",
         "intermittent_clouds": "Mostly clear",
         "mostly_cloudy": "Sunny intervals",
+        "partly_sunny": "Partly cloudy",
         "cloudy": "Cloudy",
         "fog": "Fog",
         "showers": "Light rain",
