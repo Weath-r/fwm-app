@@ -745,21 +745,12 @@
     outline-offset: 2px;
 }
 
-.pendingDot,
-.breathingDot {
+.pendingDot {
     border-radius: 50%;
     background: currentColor;
     animation: breath 3s ease-in-out infinite;
-}
-
-.pendingDot {
     width: 7px;
     height: 7px;
-}
-
-.breathingDot {
-    width: 10px;
-    height: 10px;
 }
 
 .body {
@@ -955,6 +946,18 @@
 
 .chip[aria-pressed="true"] {
     border-color: var(--on);
+}
+
+.embedMap {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 10px;
+}
+
+.embedMap:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
 }
 
 .mobilePanel {

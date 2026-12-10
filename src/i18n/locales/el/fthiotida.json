@@ -5,6 +5,10 @@
     },
     "title": "Πρόγνωση καιρού για Φθιώτιδα",
     "creditPrefix": "Πρόγνωση από",
+    "automatedCredit": {
+        "prefix": "Αυτόματη πρόγνωση",
+        "source": "DWD ICON-EU μέσω Open-Meteo"
+    },
     "areaLabel": "{{name}}: μέγιστη {{high}}°, ελάχιστη {{low}}°",
     "areas": {
         "lamia": "Λαμία",
@@ -59,15 +63,16 @@
         "nextSunrise": "Ανατολή στις {{time}}"
     },
     "dormant": {
-        "eyebrow": "Fthiotida Meteogroup · καθημερινή τοπική πρόγνωση",
-        "heading": "Η νέα πρόγνωση ετοιμάζεται",
-        "body": "Η ομάδα του Fthiotida Meteogroup ετοιμάζει τη νέα τοπική πρόγνωση. Ο χάρτης θα ενημερωθεί αυτόματα μόλις δημοσιευτεί.",
+        "eyebrow": "Τοπική πρόγνωση",
+        "heading": "Η πρόγνωση δεν είναι διαθέσιμη αυτή τη στιγμή",
+        "body": "Δοκιμάστε ξανά σε λίγο ή δείτε τις ζωντανές συνθήκες από τους σταθμούς μας.",
         "live": "Δείτε τις ζωντανές συνθήκες"
     },
     "conditions": {
         "sunny": "Ηλιοφάνεια",
         "intermittent_clouds": "Σχεδόν αίθριος",
         "mostly_cloudy": "Διαστήματα ηλιοφάνειας",
+        "partly_sunny": "Αραιή συννεφιά",
         "cloudy": "Συννεφιασμένος",
         "fog": "Ομίχλη",
         "showers": "Ασθενής βροχή",
@@ -120,5 +125,9 @@
         "length": "{{hours}} ώρ. {{minutes}}′ ημέρας",
         "changeFromYesterday": "{{change}}′ από χθες",
         "changeShort": "{{change}}′"
+    },
+    "embed": {
+        "mapLink": "Πρόγνωση καιρού για Φθιώτιδα στο myWeathr",
+        "attribution": "Δείτε την πλήρη πρόγνωση στο myWeathr"
     }
 }

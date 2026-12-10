@@ -5,6 +5,7 @@ describe("resolveCondition", () => {
         ["sunny", "sun", "sunlight"],
         ["intermittent_clouds", "sunWithWisp", "sunlight"],
         ["mostly_cloudy", "sunBehindCloud", "sunlight"],
+        ["partly_sunny", "sunBehindCloud", "sunlight"],
         ["cloudy", "cloudy", "cloudShadow"],
         ["fog", "fog", "snowGlow"],
         ["showers", "lightRain", "wet"],

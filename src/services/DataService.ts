@@ -33,6 +33,10 @@ import {
     BlogPostsResponsesSchema,
     BlogCategoriesResponsesSchema,
 } from "@/schemas";
+import {
+    StationDailyForecastsSchema,
+    type StationDailyForecast,
+} from "@/schemas/FthiotidaForecasts";
 
 type HandleResponseParams<T> = {
     data: unknown;
@@ -378,10 +382,25 @@ export class DataService {
         return this.fetchWithValidation(filter, undefined, next);
     };
 
+    fetchStationDailyForecasts = (
+        stationIds: readonly number[],
+        next?: NextFetchRequestConfig
+    ): Promise<StationDailyForecast[]> =>
+        this.fetchWithValidation(
+            this.buildStationDailyForecastsFilter(stationIds),
+            StationDailyForecastsSchema,
+            next
+        );
+
     // Forecasts filter builders
     private buildForecastByStationFilter = (station_id: number): string => {
         const filter = `filter[_and][0][station_id][id][_eq]=${station_id}&sort=-date_created&limit=1`;
         return `${this.ENDPOINTS.WEATHER_FORECASTS}?${filter}`;
+    };
+
+    private buildStationDailyForecastsFilter = (stationIds: readonly number[]): string => {
+        const filter = `filter[station_id][_in]=${stationIds.join(",")}`;
+        return `${this.ENDPOINTS.WEATHER_FORECASTS}?${filter}&fields=station_id,full_forecast&sort=-date_updated&limit=-1`;
     };
 
     private buildFthiotidaForecastsFilter = (): string => {

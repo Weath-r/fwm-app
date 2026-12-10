@@ -20,7 +20,6 @@ A Next.js weather forecasting and monitoring application with interactive maps, 
 `architecture/` (repo root, outside `src/`) holds the living architecture reference — consult it before structural decisions and keep it updated when the shape of the system changes:
 
 - `architecture/current-architecture.md` — as-is system context, frontend layering, caching rules, `weather_data` flow
-- `architecture/weather-data-websocket.md` — target design for `weather_data` over Directus Realtime
 - `architecture/architecture.html` — self-contained rendered version of both (diagrams also live in its `DIAGRAMS` object; update `.md` and `.html` together)
 
 ## Commands
@@ -50,6 +49,9 @@ src/
 │   ├── api/
 │   │   ├── [lng]/share-card/route.tsx      # OG share-card image generation
 │   │   └── revalidate/route.ts             # Secret-gated on-demand Data Cache invalidation
+│   ├── embed/[lng]/                        # Partner embed: own root layout, no site chrome (see "Fthiotida diorama embed")
+│   │   ├── layout.tsx
+│   │   └── fthiotida/page.tsx
 │   └── [lng]/                              # Dynamic language routing
 │       ├── layout.tsx
 │       ├── not-found.tsx
@@ -102,6 +104,7 @@ src/
 │   │   └── Share/                          # Social share popover
 │   ├── Home/                               # Homepage sections — each: Section (RSC fetch) + View (client) + Skeleton
 │   │   ├── About/HomepageAboutSection.tsx
+│   │   ├── Fthiotida/                      # Fthiotida-Meteogroup diorama (homepage section + embed/)
 │   │   ├── MajorCities/                    # CityWeatherCard, MajorCitiesSection, MajorCitiesSkeleton
 │   │   ├── Stations/                       # HomepageStationsSection, ...View, ...Skeleton
 │   │   └── Warnings/                       # HomepageWarningsSection, ...View, ...Skeleton
@@ -269,7 +272,7 @@ CONFIG_REVALIDATE_SECRET=
 ## Key Patterns
 
 - **API boundary:** `DataService` → native `fetch` → Zod parse → typed result or `DataServiceError`; Directus REST is the only backend (`items/*` collections, `files`, `assets`)
-- **Routing:** `src/app/[lng]/` — every page is under a language segment; `src/proxy.ts` handles language detection/redirects
+- **Routing:** `src/app/[lng]/` — every page is under a language segment; `src/proxy.ts` handles language detection/redirects. Exceptions with their own root layout, excluded from the proxy matcher: `blog/` and `embed/`
 - **Map layers:** Leaflet for standard tiles + velocity (wind), MapLibre for vector tiles; temperature/wind layers render forecast JSON assets (kriging + leaflet-velocity), station markers show metadata from `StationsProvider`
 - **SEO:** JSON-LD via `components/Seo/`, per-page `opengraph-image.tsx`, share cards via `/api/[lng]/share-card`
 - **Releases:** `pnpm release:patch/minor/major` (standard-version, updates CHANGELOG.md)

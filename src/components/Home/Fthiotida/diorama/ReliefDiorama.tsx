@@ -52,11 +52,11 @@ type ReliefDioramaProps = {
     placeholders?: PlaceholderArea[];
     daypart: Daypart;
     sky: Sky;
-    focusedKey: string | null;
-    spotlightKey: string | null;
-    cameraMoving: boolean;
-    onSelect: (key: string) => void;
-    onCameraSettled: () => void;
+    focusedKey?: string | null;
+    spotlightKey?: string | null;
+    cameraMoving?: boolean;
+    onSelect?: (key: string) => void;
+    onCameraSettled?: () => void;
     areaName: (translationKey: string) => string;
     areaLabel: (area: DioramaArea) => string;
 };
@@ -85,9 +85,9 @@ export default function ReliefDiorama({
     placeholders = [],
     daypart,
     sky,
-    focusedKey,
-    spotlightKey,
-    cameraMoving,
+    focusedKey = null,
+    spotlightKey = null,
+    cameraMoving = false,
     onSelect,
     onCameraSettled,
     areaName,
@@ -209,7 +209,7 @@ export default function ReliefDiorama({
 
     const onSlabTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
         if (event.target === event.currentTarget && event.propertyName === "transform") {
-            onCameraSettled();
+            onCameraSettled?.();
         }
     };
 
@@ -373,20 +373,14 @@ export default function ReliefDiorama({
                             !compact &&
                             area.precipProbability !== undefined &&
                             area.precipProbability >= PRECIPITATION_BADGE_MINIMUM;
-                        return (
-                            <button
-                                key={area.key}
-                                type="button"
-                                className={`${styles.billboard} ${compact ? styles.billboardCompact : ""}`}
-                                aria-label={areaLabel(area)}
-                                aria-pressed={isFocused}
-                                onClick={() => onSelect(area.key)}
-                                style={{
-                                    transform: `translate3d(${left}px, ${bottom}px, 0) translate(-50%, -100%) scale(${scale})`,
-                                    opacity: !focused || isFocused ? 1 : 0.22,
-                                    zIndex: Math.round(point.top) + 100,
-                                }}
-                            >
+                        const markerClassName = `${styles.billboard} ${compact ? styles.billboardCompact : ""}`;
+                        const markerStyle = {
+                            transform: `translate3d(${left}px, ${bottom}px, 0) translate(-50%, -100%) scale(${scale})`,
+                            opacity: !focused || isFocused ? 1 : 0.22,
+                            zIndex: Math.round(point.top) + 100,
+                        };
+                        const markerContent = (
+                            <>
                                 <WeatherObject
                                     object={area.appearance?.object ?? null}
                                     fallbackIcon={area.conditionIcon}
@@ -411,7 +405,29 @@ export default function ReliefDiorama({
                                         )}
                                     </span>
                                 </span>
+                            </>
+                        );
+                        return onSelect ? (
+                            <button
+                                key={area.key}
+                                type="button"
+                                className={markerClassName}
+                                aria-label={areaLabel(area)}
+                                aria-pressed={isFocused}
+                                onClick={() => onSelect(area.key)}
+                                style={markerStyle}
+                            >
+                                {markerContent}
                             </button>
+                        ) : (
+                            <span
+                                key={area.key}
+                                className={markerClassName}
+                                aria-hidden="true"
+                                style={markerStyle}
+                            >
+                                {markerContent}
+                            </span>
                         );
                     })}
                 </div>

@@ -1,4 +1,4 @@
-import { calculateWindToBft } from "../weatherConvertUnits";
+import { calculateWindToBft, kmhToBeaufort } from "../weatherConvertUnits";
 
 jest.mock("@/helpers/graphHelpers", () => ({
     windPlotBands: [
@@ -93,5 +93,21 @@ describe("weatherConvertUnits", () => {
             // Greater than 200 m/s
             expect(calculateWindToBft(201)).toBe(0);
         });
+    });
+});
+
+describe("kmhToBeaufort", () => {
+    it.each([
+        [0, 0],
+        [0.6, 1],
+        [5.4, 1],
+        [5.6, 2],
+        [11.4, 2],
+        [12, 3],
+        [28.9, 5],
+        [117, 11],
+        [130, 12],
+    ])("converts %s km/h to %s Bft", (windSpeedKmh, beaufort) => {
+        expect(kmhToBeaufort(windSpeedKmh)).toBe(beaufort);
     });
 });

@@ -4,12 +4,9 @@ import { useT } from "@/i18n/client";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useSky } from "@/hooks/useSky";
 import { useMotionTier } from "@/hooks/useMotionTier";
-import {
-    placeholderAreas,
-    type DioramaArea,
-    type FthiotidaDayModel,
-} from "@/helpers/fthiotida/sectionModel";
+import { placeholderAreas, type FthiotidaDayModel } from "@/helpers/fthiotida/sectionModel";
 import { regionalRange } from "@/helpers/fthiotida/areaSummary";
+import type { ForecastSource } from "@/helpers/fthiotida/forecastDays";
 import DayToggle, { type DayKind } from "./DayToggle";
 import FthiotidaFooter from "./FthiotidaFooter";
 import FthiotidaHeader from "./FthiotidaHeader";
@@ -19,11 +16,14 @@ import AreaRail from "./panel/AreaRail";
 import DormantPanel from "./panel/DormantPanel";
 import AreaChips from "./mobile/AreaChips";
 import AreaSheet from "./mobile/AreaSheet";
+import { useSelectedDay } from "./useSelectedDay";
+import { useAreaText } from "./useAreaText";
 import styles from "./fthiotida.module.css";
 
 export type FthiotidaDay = {
     dateLabel: string;
     model: FthiotidaDayModel;
+    source: ForecastSource;
 };
 
 type FthiotidaSectionViewProps = {
@@ -38,14 +38,11 @@ export default function FthiotidaSectionView({ lng, today, tomorrow }: Fthiotida
     const compact = useMediaQuery("(max-width: 1023px)");
     const { daypart } = sky;
     const { ref, tier, paused } = useMotionTier<HTMLElement>();
-    const [selectedDay, setSelectedDay] = useState<DayKind>(tomorrow ? "tomorrow" : "today");
+    const { dayKind, current, setSelectedDay } = useSelectedDay(today, tomorrow);
     const [focusedKey, setFocusedKey] = useState<string | null>(null);
     const [spotlightKey, setSpotlightKey] = useState<string | null>(null);
     const [cameraMoving, setCameraMoving] = useState(false);
 
-    const dayKind: DayKind =
-        (selectedDay === "tomorrow" && tomorrow) || !today ? "tomorrow" : "today";
-    const current = dayKind === "tomorrow" ? tomorrow : today;
     const dormant = current === null;
     const areas = current?.model.areas ?? [];
     const winds = current?.model.winds ?? [];
@@ -84,18 +81,7 @@ export default function FthiotidaSectionView({ lng, today, tomorrow }: Fthiotida
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [focusedKey, changeFocus]);
 
-    const areaName = useCallback((translationKey: string) => t(`areas.${translationKey}`), [t]);
-    const areaLabel = useCallback(
-        (area: DioramaArea) =>
-            area.high === undefined || area.low === undefined
-                ? areaName(area.translationKey)
-                : t("areaLabel", {
-                      name: areaName(area.translationKey),
-                      high: area.high,
-                      low: area.low,
-                  }),
-        [areaName, t]
-    );
+    const { areaName, areaLabel } = useAreaText();
 
     const card = (onBack?: () => void) =>
         focusedArea &&
@@ -128,6 +114,14 @@ export default function FthiotidaSectionView({ lng, today, tomorrow }: Fthiotida
                 }
                 title={t("title")}
                 creditPrefix={t("creditPrefix")}
+                automatedCredit={
+                    current?.source === "iconEu"
+                        ? {
+                              prefix: t("automatedCredit.prefix"),
+                              source: t("automatedCredit.source"),
+                          }
+                        : undefined
+                }
                 titleId="fthiotida-title"
                 actions={
                     !dormant && (

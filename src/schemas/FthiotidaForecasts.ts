@@ -37,3 +37,24 @@ export const FthiotidaForecastRecordSchema = z.object({
 });
 
 export type FthiotidaForecastEntry = z.infer<typeof FthiotidaForecastEntrySchema>;
+
+const nullableNumbers = z.array(z.number().nullable());
+
+export const StationDailyForecastSchema = z.object({
+    station_id: z.number(),
+    full_forecast: z.looseObject({
+        daily: z.looseObject({
+            time: z.array(z.string()),
+            temperature_2m_max: nullableNumbers,
+            temperature_2m_min: nullableNumbers,
+            forecastIcon: z.array(z.string().nullable()),
+            wind_speed_10m_max: nullableNumbers,
+            wind_direction_10m_dominant: nullableNumbers,
+            precipitation_probability_max: nullableNumbers.optional(),
+        }),
+    }),
+});
+
+export const StationDailyForecastsSchema = z.array(StationDailyForecastSchema);
+
+export type StationDailyForecast = z.infer<typeof StationDailyForecastSchema>;

@@ -79,3 +79,24 @@ describe("wind zones", () => {
             });
     });
 });
+
+describe("ICON-EU stations", () => {
+    it("gives every area a station and a backup", () => {
+        Object.values(FTHIOTIDA_AREAS)
+            .filter((definition) => definition.role === "area")
+            .forEach((definition) => {
+                expect((definition as FthiotidaAreaDefinition).iconEuStations).toHaveLength(2);
+            });
+    });
+
+    it("gives every wind zone a location and one station", () => {
+        Object.values(FTHIOTIDA_AREAS)
+            .filter((definition) => definition.role === "wind")
+            .forEach((definition) => {
+                const windZone = definition as FthiotidaAreaDefinition;
+
+                expect(windZone.location).toHaveLength(2);
+                expect(windZone.iconEuStations).toHaveLength(1);
+            });
+    });
+});
