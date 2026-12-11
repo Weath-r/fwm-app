@@ -3,8 +3,10 @@ import configuration from "./appConfig";
 
 import { getWeatherStations } from "@/services/getWeatherStations";
 import { getBlogPosts } from "@/services/getBlogPosts";
+import { getBlogCategories } from "@/services/getBlogCategories";
 import { urlStationName } from "@/helpers/createStationName";
 import { blogPostLastModified } from "@/helpers/blog/blogHelpers";
+import { blogCategoryUrl } from "@/helpers/blog/blogIndexMetadata";
 
 type SitemapEntry = MetadataRoute.Sitemap[0];
 type EntryOptions = Pick<SitemapEntry, "lastModified" | "changeFrequency" | "priority">;
@@ -139,6 +141,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         routes.push(...blogPostEntries);
     } catch (error) {
         console.error("Failed to fetch blog posts:", error);
+    }
+
+    try {
+        const categories = await getBlogCategories();
+
+        const blogCategoryEntries: MetadataRoute.Sitemap = categories.map((category) => ({
+            url: blogCategoryUrl(category.slug),
+            lastModified: now,
+            changeFrequency: "weekly",
+            priority: 0.6,
+        }));
+
+        routes.push(...blogCategoryEntries);
+    } catch (error) {
+        console.error("Failed to fetch blog categories:", error);
     }
 
     return routes;
