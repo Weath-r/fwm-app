@@ -49,7 +49,7 @@ src/
 │   ├── api/
 │   │   ├── [lng]/share-card/route.tsx      # OG share-card image generation
 │   │   └── revalidate/route.ts             # Secret-gated on-demand Data Cache invalidation
-│   ├── embed/[lng]/                        # Partner embed: own root layout, no site chrome (see "Fthiotida diorama embed")
+│   ├── embed/[lng]/                        # Partner embed: own root layout, no site chrome (see docs/embeded.md)
 │   │   ├── layout.tsx
 │   │   └── fthiotida/page.tsx
 │   └── [lng]/                              # Dynamic language routing

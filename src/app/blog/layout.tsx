@@ -36,7 +36,7 @@ export default function BlogLayout({ children }: Readonly<BlogLayoutProps>) {
             <body className={fontFamily.className}>
                 <header className="border-b border-solid border-gray bg-white">
                     <div className="container mx-auto flex h-24 items-center gap-3 px-4">
-                        <Link href="/" className="my-auto">
+                        <Link href="/el" className="my-auto">
                             <Image
                                 src="/assets/logo.png"
                                 className="h-full w-60"
