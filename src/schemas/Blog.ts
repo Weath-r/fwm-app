@@ -4,6 +4,7 @@ export const BlogCategorySchema = z.object({
     id: z.number().min(1),
     label: z.string().min(1),
     slug: z.string().min(1),
+    seo_description: z.string().nullable().optional(),
 });
 
 export const BlogPostSchema = z.object({

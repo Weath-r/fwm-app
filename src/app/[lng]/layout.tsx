@@ -15,6 +15,7 @@ import type { Viewport } from "next";
 import JsonLd from "@/components/Seo/JsonLd";
 import { buildSiteGraph } from "@/helpers/seo/structuredData";
 import configuration from "@/app/appConfig";
+import { buildSocialMetadata } from "@/helpers/seo/socialMetadata";
 
 const fontFamily = Commissioner({
     subsets: ["greek"],
@@ -89,28 +90,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lng: stri
                 "x-default": "/en",
             },
         },
-        openGraph: {
+        ...buildSocialMetadata({
             title: t("homepage.title"),
             description: t("homepage.description"),
-            url: configuration.metadata.site_url,
-            siteName: t("homepage.title"),
-            images: [
-                {
-                    url: "/assets/metadata/og-card.png",
-                    width: 1200,
-                    height: 630,
-                    alt: "myweathr",
-                },
-            ],
+            url: `${configuration.metadata.site_url}/${lng}`,
             locale: i18n.language,
-            type: "website",
-        },
-        twitter: {
-            card: "summary_large_image",
-            title: t("homepage.title"),
-            description: t("homepage.description"),
-            images: ["/assets/metadata/og-card.png"],
-        },
+        }),
         robots: {
             index: true,
             follow: true,

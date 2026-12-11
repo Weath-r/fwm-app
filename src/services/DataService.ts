@@ -470,7 +470,7 @@ export class DataService {
     };
 
     private buildBlogCategoriesFilter = (): string => {
-        const fields = "id,label,slug";
+        const fields = "id,label,slug,seo_description";
         const filter = "filter[_and][0][status][_eq]=published&sort=sort";
         return `${this.ENDPOINTS.BLOG_CATEGORIES}?${filter}&fields=${fields}`;
     };

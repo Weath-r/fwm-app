@@ -9,6 +9,7 @@ type MapMarkerProps = {
     weatherDescription: string;
     assetId: string;
     stationName?: string;
+    stationUrlSegment?: string;
 };
 
 export default function MapMarketWithLabel({
@@ -17,12 +18,14 @@ export default function MapMarketWithLabel({
     weatherDescription,
     assetId,
     stationName,
+    stationUrlSegment,
 }: Readonly<MapMarkerProps>) {
     const marker: DivIconLeafletMarker = {
         position,
         weatherDescription,
         assetId,
         stationName,
+        stationUrlSegment,
         stationId,
         eventHandlers: {
             click: (ev: LeafletMouseEvent) => {

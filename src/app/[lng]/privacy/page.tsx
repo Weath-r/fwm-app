@@ -2,6 +2,7 @@ import { getT } from "@/i18n";
 import JsonLd from "@/components/Seo/JsonLd";
 import { buildBreadcrumbSchema } from "@/helpers/seo/structuredData";
 import configuration from "@/app/appConfig";
+import { buildSocialMetadata } from "@/helpers/seo/socialMetadata";
 
 const CONTACT_EMAIL = "privacy@myweathr.com";
 
@@ -25,12 +26,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lng: stri
                 "x-default": "/en/privacy",
             },
         },
-        openGraph: {
+        ...buildSocialMetadata({
             title: t("privacy.title"),
             description: t("privacy.description"),
             url: `${configuration.metadata.site_url}/${lng}/privacy`,
-            type: "website",
-        },
+            locale: lng,
+        }),
     };
 }
 

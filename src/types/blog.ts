@@ -2,6 +2,7 @@ export type BlogCategory = {
     id: number;
     label: string;
     slug: string;
+    seo_description?: string | null;
 };
 
 export type BlogPost = {

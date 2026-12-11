@@ -2,6 +2,8 @@ import { NextResponse, NextRequest } from "next/server";
 import acceptLanguage from "accept-language";
 import { fallbackLng, cookieName, headerName } from "@/i18n/settings";
 import configuration from "@/app/appConfig";
+import { canonicalStationRedirectPath } from "@/helpers/stationRoutes";
+import { getStationUrlSegments } from "@/services/getStationUrlSegments";
 
 const languages = configuration.languages.map((lang) => lang.id);
 acceptLanguage.languages(languages);
@@ -12,7 +14,17 @@ export const config = {
     ],
 };
 
-export function proxy(req: NextRequest) {
+const STATION_PATH_PATTERN = /\/(station|live-weather-conditions)\/\d+\//;
+
+const resolveCanonicalStationPath = async (pathname: string): Promise<string | null> => {
+    if (!STATION_PATH_PATTERN.test(pathname)) {
+        return null;
+    }
+    const urlSegments = await getStationUrlSegments();
+    return urlSegments ? canonicalStationRedirectPath(pathname, urlSegments) : null;
+};
+
+export async function proxy(req: NextRequest) {
     if (req.nextUrl.pathname.indexOf("icon") > -1 || req.nextUrl.pathname.indexOf("chrome") > -1) {
         return NextResponse.next();
     }
@@ -31,10 +43,22 @@ export function proxy(req: NextRequest) {
     const headers = new Headers(req.headers);
     headers.set(headerName, lngInPath || lng);
 
-    // Redirect if lng in path is not supported
     if (!lngInPath && !req.nextUrl.pathname.startsWith("/_next")) {
+        const localizedPath = `/${lng}${req.nextUrl.pathname}`;
+        const targetPath = (await resolveCanonicalStationPath(localizedPath)) ?? localizedPath;
+        const hasLanguagePreference =
+            req.cookies.has(cookieName) || req.headers.has("Accept-Language");
         return NextResponse.redirect(
-            new URL(`/${lng}${req.nextUrl.pathname}${req.nextUrl.search}`, req.url)
+            new URL(`${targetPath}${req.nextUrl.search}`, req.url),
+            hasLanguagePreference ? 307 : 308
+        );
+    }
+
+    const canonicalStationPath = await resolveCanonicalStationPath(req.nextUrl.pathname);
+    if (canonicalStationPath) {
+        return NextResponse.redirect(
+            new URL(`${canonicalStationPath}${req.nextUrl.search}`, req.url),
+            308
         );
     }
 

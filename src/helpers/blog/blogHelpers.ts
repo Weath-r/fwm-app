@@ -2,6 +2,7 @@ import dayjs, { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
 import "dayjs/locale/el";
 import sanitizeHtml from "sanitize-html";
 import type { BlogPost } from "@/types";
+import configuration, { AppLanguages } from "@/app/appConfig";
 
 const ALLOWED_CONTENT_TAGS = [
     "p",
@@ -29,12 +30,54 @@ const ALLOWED_CONTENT_TAGS = [
     "td",
 ];
 
+const BLOG_LANGUAGE = "el";
+const NON_LOCALIZED_ROOT_SEGMENTS = [
+    "api",
+    "_next",
+    "blog",
+    "embed",
+    "assets",
+    "u",
+    "sitemap.xml",
+    "robots.txt",
+    "favicon.ico",
+    "sw.js",
+];
+const SITE_ORIGIN = new URL(configuration.metadata.site_url).origin;
+
+export const localizeBlogHref = (href: string): string => {
+    const isRootRelative = href.startsWith("/") && !href.startsWith("//");
+    const isSiteAbsolute = href === SITE_ORIGIN || href.startsWith(`${SITE_ORIGIN}/`);
+    if (!isRootRelative && !isSiteAbsolute) {
+        return href;
+    }
+
+    const url = new URL(href, SITE_ORIGIN);
+    const firstSegment = url.pathname.split("/")[1];
+    if (AppLanguages.includes(firstSegment) || NON_LOCALIZED_ROOT_SEGMENTS.includes(firstSegment)) {
+        return href;
+    }
+
+    const localizedPath =
+        url.pathname === "/" ? `/${BLOG_LANGUAGE}` : `/${BLOG_LANGUAGE}${url.pathname}`;
+    const localizedHref = `${localizedPath}${url.search}${url.hash}`;
+    return isRootRelative ? localizedHref : `${SITE_ORIGIN}${localizedHref}`;
+};
+
 export const sanitizeBlogContent = (html: string): string =>
     sanitizeHtml(html, {
         allowedTags: ALLOWED_CONTENT_TAGS,
         allowedAttributes: {
             a: ["href", "target", "rel"],
             img: ["src", "alt", "width", "height"],
+        },
+        transformTags: {
+            a: (tagName, attribs) => ({
+                tagName,
+                attribs: attribs.href
+                    ? { ...attribs, href: localizeBlogHref(attribs.href) }
+                    : attribs,
+            }),
         },
     });
 

@@ -6,6 +6,7 @@ import { HeartIcon } from "@heroicons/react/24/solid";
 import { createColumnHelper, SortingFn } from "@tanstack/react-table";
 import { fullDateWithTime } from "../../../utils/dateTimeUtils";
 import StationLink from "@/components/Common/StationLink";
+import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 
 // Sorting Fns
 const sortStatusFn: SortingFn<WeatherDataResponse> = (rowA, rowB) => {
@@ -40,7 +41,7 @@ export const getColumns = (
                     return (
                         <StationLink 
                             stationId={stationId} 
-                            stationName={stationName}
+                            urlSegment={stationUrlSegment(info.getValue())}
                             pageName="station"
                             className="whitespace-nowrap pr-6 font-bold text-primary"
                             lang={selectedLanguage}

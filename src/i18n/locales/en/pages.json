@@ -1,15 +1,15 @@
 {
     "homepage": {
         "title": "myWEATHR - Live weather conditions in Central Greece",
-        "description": "MyWeathr is the ultimate weather app for Central Greece, delivering accurate local forecasts updated every 30 minutes. View real-time conditions, interactive maps, and detailed 5-day predictions. Stay safe with instant weather alerts and warnings tailored to your region."
+        "description": "Weather in Lamia, Fthiotida and across Central Greece from local weather stations. Live readings, 3-day forecasts and weather warnings."
     },
     "weathermap": {
-        "title": "Interactive Weather Map - Live Conditions | Central Greece",
-        "description": "Explore the interactive live weather map of MyWeathr for Central Greece. Track real-time conditions, wind patterns, forecasts, and alerts for extreme weather events across the region."
+        "title": "Interactive weather map of Central Greece",
+        "description": "Interactive weather map of Central Greece: live station readings, temperature and wind layers, forecasts and weather warnings."
     },
     "stations": {
         "title": "Weather Stations - Central Greece",
-        "description": "Explore all MyWeathr weather stations across Central Greece. View real-time local data, live measurements, and current conditions from personal and professional stations in the region."
+        "description": "Find the weather station closest to you in Central Greece. Live readings from personal and professional stations, all in one table."
     },
     "warnings": {
         "title": "Weather warnings",
@@ -17,11 +17,11 @@
     },
     "fthiotidaForecast": {
         "title": "Weather forecast for Fthiotis region",
-        "description": "Accurate Fthiotida weather forecast with real-time updates. MyWeathr delivers detailed predictions for Lamia, the wider Fthiotida region, and the maritime areas of Maliakos Gulf, Oreoi Strait, and the Northern Euboean Gulf."
+        "description": "Weather forecast for Lamia and all of Fthiotida, including Mt Oiti and Mt Othrys, plus winds for the Maliakos Gulf, Oreoi Strait and North Euboean Gulf."
     },
     "aboutUs": {
         "title": "About the application",
-        "description": "Learn more about MyWeathr, your trusted weather app for Greece. Discover our mission to provide accurate forecasts, real-time updates, and alerts."
+        "description": "Learn about MyWeathr, the weather app for Central Greece. Our mission: accurate forecasts, live data and timely weather alerts."
     },
     "privacy": {
         "title": "Privacy",
@@ -29,7 +29,7 @@
     },
     "stationIndividual": {
         "title": "{{station}} weather now",
-        "description": "Live weather data from the {{station}} station, Central Greece. MyWeathr provides real-time updates, forecasts, and local alerts for {{station}}."
+        "description": "Live weather from the {{station}} station in Central Greece: temperature, wind, rain and a 3-day forecast, updated every 30 minutes."
     },
     "search": {
         "title": "Search station",

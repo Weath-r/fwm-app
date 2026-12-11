@@ -6,6 +6,7 @@ import type { Viewport } from "next";
 import UmamiScript from "@/components/Analytics/UmamiScript";
 import configuration from "@/app/appConfig";
 import BlogFooter from "@/components/Blog/BlogFooter";
+import { BLOG_INDEX_DESCRIPTION } from "@/helpers/blog/blogIndexMetadata";
 
 const fontFamily = Commissioner({
     subsets: ["greek"],
@@ -23,7 +24,7 @@ export const metadata = {
         template: `%s | ${configuration.metadata.site_name}.com`,
         default: `${configuration.metadata.site_name}.com | The Blog`,
     },
-    description: "Καιρός, δεδομένα και καιρικά άρθρα για την Φθιώτιδα.",
+    description: BLOG_INDEX_DESCRIPTION,
 };
 
 type BlogLayoutProps = {
@@ -36,7 +37,7 @@ export default function BlogLayout({ children }: Readonly<BlogLayoutProps>) {
             <body className={fontFamily.className}>
                 <header className="border-b border-solid border-gray bg-white">
                     <div className="container mx-auto flex h-24 items-center gap-3 px-4">
-                        <Link href="/" className="my-auto">
+                        <Link href="/el" className="my-auto">
                             <Image
                                 src="/assets/logo.png"
                                 className="h-full w-60"

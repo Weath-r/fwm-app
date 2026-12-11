@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { urlStationName } from "@/helpers/createStationName";
 
 type StationLinkProp = {
     pageName: string;
     stationId: number;
-    stationName: string;
+    urlSegment: string;
     className?: string;
     children?: React.ReactNode;
     lang: string;
@@ -16,21 +15,22 @@ export default function StationsLink(props: Readonly<StationLinkProp>) {
     const {
         pageName = "station",
         stationId,
-        stationName,
+        urlSegment,
         children,
         className = "",
         lang,
         paramsQuery = [],
         onBeforeNavigate,
     } = props;
-    const decodedStationName = urlStationName(stationName);
-    let url = `/${lang}/${pageName}/${stationId}/${decodedStationName}`;
+    let url = `/${lang}/${pageName}/${stationId}/${urlSegment}`;
 
     if (paramsQuery.length > 0) {
         const allParams = paramsQuery
-            .map(paramObj =>
+            .map((paramObj) =>
                 Object.entries(paramObj)
-                    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+                    .map(
+                        ([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+                    )
                     .join("&")
             )
             .join("&");
@@ -38,11 +38,7 @@ export default function StationsLink(props: Readonly<StationLinkProp>) {
     }
 
     return (
-        <Link
-            className={className}
-            href={url}
-            onClick={() => onBeforeNavigate?.()}
-        >
+        <Link className={className} href={url} onClick={() => onBeforeNavigate?.()}>
             {children}
         </Link>
     );

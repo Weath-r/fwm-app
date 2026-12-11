@@ -1,6 +1,11 @@
 import ClientPageLiveWeatherConditions from "./page.client";
 import { getT } from "@/i18n";
-import { properStationName } from "@/helpers/createStationName";
+import { permanentRedirect } from "next/navigation";
+import {
+    isCanonicalStationUrlSegment,
+    stationNameFromUrlSegment,
+    stationUrlSegment,
+} from "@/helpers/stationUrlSegment";
 import { getCachedLiveWeatherStationData } from "@/components/LiveWeatherConditions/helpers/fetchWeatherData";
 import { getConfiguration } from "@/services/getConfiguration";
 import StationStructuredData from "@/components/Seo/StationStructuredData";
@@ -17,7 +22,6 @@ type LiveWeatherConditionsProps = {
 
 export async function generateMetadata(props: LiveWeatherConditionsProps) {
     const params = await props.params;
-    const stationName = decodeURI(properStationName(params.name));
     const { t, i18n } = await getT("pages");
     const featureFlags = await getConfiguration();
     const isForecastEnabled = featureFlags.forecasts.modalForecast || false;
@@ -26,6 +30,9 @@ export async function generateMetadata(props: LiveWeatherConditionsProps) {
         +params.id,
         isForecastEnabled
     );
+    const station = weatherData?.[0]?.station;
+    const stationName = station?.name ?? stationNameFromUrlSegment(params.name);
+    const urlSegment = station ? stationUrlSegment(station) : params.name;
 
     const keywords_en = [
         `${stationName} weather`,
@@ -52,18 +59,18 @@ export async function generateMetadata(props: LiveWeatherConditionsProps) {
         description: t("stationIndividual.description", { station: stationName }),
         keywords: i18n.language === "en" ? keywords_en : keywords_el,
         alternates: {
-            canonical: `/${params.lng}/live-weather-conditions/${params.id}/${params.name}`,
+            canonical: `/${params.lng}/live-weather-conditions/${params.id}/${urlSegment}`,
             languages: {
-                en: `/en/live-weather-conditions/${params.id}/${params.name}`,
-                el: `/el/live-weather-conditions/${params.id}/${params.name}`,
-                "x-default": `/en/live-weather-conditions/${params.id}/${params.name}`,
+                en: `/en/live-weather-conditions/${params.id}/${urlSegment}`,
+                el: `/el/live-weather-conditions/${params.id}/${urlSegment}`,
+                "x-default": `/en/live-weather-conditions/${params.id}/${urlSegment}`,
             },
         },
         openGraph: {
             title: t("stationIndividual.title", { station: stationName }),
             description: t("stationIndividual.description", { station: stationName }),
-            url: `${configuration.metadata.site_url}/${params.lng}/live-weather-conditions/${params.id}/${params.name}`,
-            siteName: t("stationIndividual.title", { station: stationName }),
+            url: `${configuration.metadata.site_url}/${params.lng}/live-weather-conditions/${params.id}/${urlSegment}`,
+            siteName: configuration.metadata.site_name,
             locale: i18n.language,
             type: "website",
         },
@@ -90,15 +97,20 @@ export default async function StationPageView(props: LiveWeatherConditionsProps)
     }
 
     const { weatherData, environmentalConditions } = result;
+    const station = weatherData[0].station;
+    const canonicalUrlSegment = stationUrlSegment(station);
+    if (!isCanonicalStationUrlSegment(params.name, station)) {
+        permanentRedirect(`/${lng}/live-weather-conditions/${id}/${canonicalUrlSegment}`);
+    }
 
     return (
         <>
             <StationStructuredData
                 stationId={+id}
-                stationName={decodeURI(properStationName(params.name))}
+                stationName={station.name}
                 lng={lng}
                 routeSegment="live-weather-conditions"
-                nameSegment={params.name}
+                nameSegment={canonicalUrlSegment}
             />
             <ClientPageLiveWeatherConditions
                 params={params}

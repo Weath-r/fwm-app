@@ -3,6 +3,7 @@ import JsonLd from "@/components/Seo/JsonLd";
 import { buildAboutPageSchema, buildBreadcrumbSchema } from "@/helpers/seo/structuredData";
 import configuration from "@/app/appConfig";
 import Link from "next/link";
+import { buildSocialMetadata } from "@/helpers/seo/socialMetadata";
 
 type AboutUsParams = {
     params: Promise<{
@@ -43,12 +44,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lng: stri
                 "x-default": "/en/about-us",
             },
         },
-        openGraph: {
+        ...buildSocialMetadata({
             title: t("aboutUs.title"),
             description: t("aboutUs.description"),
             url: `${configuration.metadata.site_url}/${lng}/about-us`,
-            type: "website",
-        },
+            locale: lng,
+        }),
     };
 }
 
@@ -160,7 +161,7 @@ export default async function AboutUs(props: AboutUsParams) {
                             </li>
                             <li>
                                 <a
-                                    href="https://www.weathercloud.net/"
+                                    href="https://weathercloud.net/en"
                                     className="text-success"
                                     target="_blank"
                                     rel="noreferrer"
@@ -261,7 +262,7 @@ export default async function AboutUs(props: AboutUsParams) {
                         <p className="mb-2">
                             The weather warnings are provided by the{" "}
                             <a
-                                href="https://www.meteoalarm.eu/"
+                                href="https://www.meteoalarm.org/en/live/"
                                 target="_blank"
                                 className="text-success"
                                 rel="noreferrer"
@@ -429,7 +430,7 @@ export default async function AboutUs(props: AboutUsParams) {
                             </li>
                             <li>
                                 <a
-                                    href="https://www.weathercloud.net/"
+                                    href="https://weathercloud.net/en"
                                     className="text-success"
                                     target="_blank"
                                     rel="noreferrer"
@@ -534,7 +535,7 @@ export default async function AboutUs(props: AboutUsParams) {
                             Τέλος, οι προειδοποιήσεις για επικίνδυνα καιρικά φαινόμενα προσφέρονται
                             από τον Ευρωπαϊκό μηχανισμό του{" "}
                             <a
-                                href="https://www.meteoalarm.eu/"
+                                href="https://www.meteoalarm.org/el/live/"
                                 target="_blank"
                                 className="text-success"
                                 rel="noreferrer"

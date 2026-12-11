@@ -7,6 +7,7 @@ import StationLink from "@/components/Common/StationLink";
 
 import { useConfigurationStore } from "@/stores/configurationStore";
 import { useT } from "@/i18n/client";
+import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 
 type StationPageProps = {
     params: {
@@ -53,7 +54,7 @@ export default function LiveWeatherConditionsPage({
                     <div className="flex justify-center px-4 pb-6 pt-1">
                         <StationLink
                             stationId={elem.station.id}
-                            stationName={elem.station.name}
+                            urlSegment={stationUrlSegment(elem.station)}
                             pageName="station"
                             lang={selectedLanguage}
                             className="text-sm font-bold uppercase text-primary"
