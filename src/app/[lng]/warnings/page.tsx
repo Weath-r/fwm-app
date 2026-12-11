@@ -1,6 +1,7 @@
 import configuration from "@/app/appConfig";
 import ClientPageWarnings from "./page.client";
 import { getT } from "@/i18n";
+import { buildSocialMetadata } from "@/helpers/seo/socialMetadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ lng: string }> }) {
     const { lng } = await params;
@@ -39,12 +40,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lng: stri
                 "x-default": "/en/warnings",
             },
         },
-        openGraph: {
+        ...buildSocialMetadata({
             title: t("warnings.title"),
             description: t("warnings.description"),
             url: `${configuration.metadata.site_url}/${lng}/warnings`,
-            type: "website",
-        },
+            locale: lng,
+        }),
     };
 }
 

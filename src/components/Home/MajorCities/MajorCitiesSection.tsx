@@ -5,7 +5,7 @@ import dayjs, { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
 import { DataService } from "@/services/DataService";
 import { getLatestReadings } from "@/services/getLatestReadings";
 import { calculateWindToBft } from "@/utils/weatherConvertUnits";
-import { urlStationName } from "@/helpers/createStationName";
+import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 import { resolveEnvironmentalConditions } from "@/helpers/weatherCalculations";
 import { assetUrl } from "@/helpers/assetsHandling";
 import {
@@ -91,7 +91,7 @@ function buildCityCard({
         windBeaufort: calculateWindToBft(current.windspd),
         rainMm: Math.round((current.percipitation ?? 0) * 10) / 10,
         forecast: pickForecastSlots(forecastRecord?.full_forecast),
-        href: `/${lng}/station/${stationId}/${urlStationName(translatedName)}`,
+        href: `/${lng}/station/${stationId}/${stationUrlSegment(station)}`,
         environmentalConditions,
     };
 }

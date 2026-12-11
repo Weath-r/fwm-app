@@ -4,7 +4,7 @@ import configuration from "./appConfig";
 import { getWeatherStations } from "@/services/getWeatherStations";
 import { getBlogPosts } from "@/services/getBlogPosts";
 import { getBlogCategories } from "@/services/getBlogCategories";
-import { urlStationName } from "@/helpers/createStationName";
+import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 import { blogPostLastModified } from "@/helpers/blog/blogHelpers";
 import { blogCategoryUrl } from "@/helpers/blog/blogIndexMetadata";
 
@@ -109,16 +109,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
         const stationEntries = response.flatMap((station) =>
             bilingualEntries(
-                `${configuration.metadata.site_url}/en/station/${station.id}/${urlStationName(station.name)}`,
-                `${configuration.metadata.site_url}/el/station/${station.id}/${urlStationName(station.name)}`,
+                `${configuration.metadata.site_url}/en/station/${station.id}/${stationUrlSegment(station)}`,
+                `${configuration.metadata.site_url}/el/station/${station.id}/${stationUrlSegment(station)}`,
                 { lastModified: now, changeFrequency: "hourly", priority: 0.8 }
             )
         );
 
         const liveWeatherEntries = response.flatMap((station) =>
             bilingualEntries(
-                `${configuration.metadata.site_url}/en/live-weather-conditions/${station.id}/${urlStationName(station.name)}`,
-                `${configuration.metadata.site_url}/el/live-weather-conditions/${station.id}/${urlStationName(station.name)}`,
+                `${configuration.metadata.site_url}/en/live-weather-conditions/${station.id}/${stationUrlSegment(station)}`,
+                `${configuration.metadata.site_url}/el/live-weather-conditions/${station.id}/${stationUrlSegment(station)}`,
                 { lastModified: now, changeFrequency: "hourly", priority: 0.5 }
             )
         );

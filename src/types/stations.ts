@@ -27,6 +27,10 @@ export type StationResponse = {
 export type Station = {
     id: number;
     name: string;
+    translations?: {
+        languages_code: string;
+        name: string;
+    }[];
     location: Location;
     currentWeatherDescription: string;
     currentWeatherConditionIcon: string;

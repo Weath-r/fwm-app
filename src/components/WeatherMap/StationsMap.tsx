@@ -11,6 +11,7 @@ import { MAP_CONFIG, Station } from "@/types";
 import { getReversedCoordinates } from "@/utils/weatherDataFormatUtils";
 import MapWarningsGeojsonGroup from "./MapWarningsGeojsonGroup";
 import MapMarketWithLabel from "./Markers/MapMarkerWithLabel";
+import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 
 const BaseMap = dynamic(() => import("@/components/BaseComponents/BaseMap"), {
     ssr: false,
@@ -36,7 +37,7 @@ const getStationsMarkers = function (stations: Station[], selectedLanguage: stri
                 pageName="live-weather-conditions"
                 lang={selectedLanguage}
                 stationId={station.id}
-                stationName={station.name}
+                urlSegment={stationUrlSegment(station)}
             >
                 <MapMarketWithLabel
                     position={getReversedCoordinates(station.location.coordinates)}
@@ -44,6 +45,7 @@ const getStationsMarkers = function (stations: Station[], selectedLanguage: stri
                     weatherDescription={station.currentWeatherDescription}
                     assetId={station.currentWeatherConditionIcon}
                     stationName={station.name}
+                    stationUrlSegment={stationUrlSegment(station)}
                 />
             </StationLink>
         );

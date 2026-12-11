@@ -177,7 +177,7 @@ src/
 │   └── enums/                              # weatherForecastEnums, stationTypesEnum, graphEnums,
 │                                           # environmentalCategories, shareableCards
 ├── helpers/                                # Domain-specific business logic
-│   ├── general.tsx, internationalization.tsx, createStationName.tsx,
+│   ├── general.tsx, internationalization.tsx, stationUrlSegment.ts, stationRoutes.ts,
 │   ├── weatherCalculations.ts, graphHelpers.tsx, assetsHandling.tsx,
 │   ├── animations.tsx, fthiotidaForecastLocations.tsx
 │   ├── liveWeather/                        # heroBackdrop.ts, heroMood.ts
@@ -272,7 +272,7 @@ CONFIG_REVALIDATE_SECRET=
 ## Key Patterns
 
 - **API boundary:** `DataService` → native `fetch` → Zod parse → typed result or `DataServiceError`; Directus REST is the only backend (`items/*` collections, `files`, `assets`)
-- **Routing:** `src/app/[lng]/` — every page is under a language segment; `src/proxy.ts` handles language detection/redirects. Exceptions with their own root layout, excluded from the proxy matcher: `blog/` and `embed/`
+- **Routing:** `src/app/[lng]/` — every page is under a language segment; `src/proxy.ts` handles language detection/redirects and 308-redirects station URLs to their canonical name segment (English translation, via `stationUrlName`; build every station link with it or `StationLink` + `canonicalStationName`). Exceptions with their own root layout, excluded from the proxy matcher: `blog/` and `embed/`
 - **Map layers:** Leaflet for standard tiles + velocity (wind), MapLibre for vector tiles; temperature/wind layers render forecast JSON assets (kriging + leaflet-velocity), station markers show metadata from `StationsProvider`
 - **SEO:** JSON-LD via `components/Seo/`, per-page `opengraph-image.tsx`, share cards via `/api/[lng]/share-card`
 - **Releases:** `pnpm release:patch/minor/major` (standard-version, updates CHANGELOG.md)

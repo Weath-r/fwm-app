@@ -4,6 +4,7 @@ import { Measurements, SearchableStation, StationSearchResult } from "@/types";
 import { calculateWindToBft } from "@/utils/weatherConvertUnits";
 import { saveRecentSearch } from "@/utils/localStorage";
 import StationLink from "@/components/Common/StationLink";
+import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 
 type SearchResultsProps = {
     results: StationSearchResult[] | SearchableStation[];
@@ -34,7 +35,7 @@ export function SearchResults({ results, selectedLanguage }: SearchResultsProps)
                         key={item.id}
                         stationId={item.id}
                         pageName="station"
-                        stationName={stationName}
+                        urlSegment={stationUrlSegment({ name: item.name_en || stationName })}
                         lang={selectedLanguage}
                         className="result-row flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-light_white"
                         onBeforeNavigate={() => saveRecentSearch(item)}

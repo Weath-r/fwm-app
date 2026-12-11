@@ -4,7 +4,7 @@
         "description": "Weather in Lamia, Fthiotida and across Central Greece from local weather stations. Live readings, 3-day forecasts and weather warnings."
     },
     "weathermap": {
-        "title": "Interactive Weather Map - Live Conditions | Central Greece",
+        "title": "Interactive weather map of Central Greece",
         "description": "Interactive weather map of Central Greece: live station readings, temperature and wind layers, forecasts and weather warnings."
     },
     "stations": {

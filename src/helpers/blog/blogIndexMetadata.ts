@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import configuration from "@/app/appConfig";
 import type { BlogCategory } from "@/types";
+import { buildSocialMetadata } from "@/helpers/seo/socialMetadata";
 
 export const BLOG_INDEX_TITLE = "Καιρός Λαμίας & Φθιώτιδας: άρθρα και οδηγοί";
 export const BLOG_CATEGORY_TITLE_SUFFIX = "Άρθρα καιρού για τη Φθιώτιδα";
@@ -18,19 +19,7 @@ const pageMetadata = (title: string, description: string, url: string): Metadata
     alternates: {
         canonical: url,
     },
-    openGraph: {
-        title,
-        description,
-        url,
-        siteName: configuration.metadata.site_name,
-        locale: "el",
-        type: "website",
-    },
-    twitter: {
-        card: "summary",
-        title,
-        description,
-    },
+    ...buildSocialMetadata({ title, description, url, locale: "el" }),
 });
 
 export const buildBlogIndexMetadata = (

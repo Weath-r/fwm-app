@@ -3,6 +3,7 @@ import WeatherMap from "./page.weathermap";
 import { getT } from "@/i18n";
 import { getWeatherHazards } from "@/services/getWeatherHazards";
 import { getWarningLevels } from "@/services/getWarningLevels";
+import { buildSocialMetadata } from "@/helpers/seo/socialMetadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ lng: string }> }) {
     const { lng } = await params;
@@ -39,12 +40,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lng: stri
                 "x-default": "/en/weather-map",
             },
         },
-        openGraph: {
+        ...buildSocialMetadata({
             title: t("weathermap.title"),
             description: t("weathermap.description"),
             url: `${configuration.metadata.site_url}/${lng}/weather-map`,
-            type: "website",
-        },
+            locale: lng,
+        }),
     };
 }
 

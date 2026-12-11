@@ -18,6 +18,7 @@ type MarkerCustomAttrs = {
     weatherDescription: string;
     assetId: string;
     stationName?: string;
+    stationUrlSegment?: string;
     stationId: number;
 };
 
@@ -33,15 +34,20 @@ declare module "leaflet" {
 }
 
 const renderStationInCluster = ({ station, selectedLanguage }: RenderStationInClusterProps) => {
-    if (!station.options.customAttr) return null;
-    const { assetId, weatherDescription, stationName, stationId }: MarkerCustomAttrs =
-        station.options.customAttr;
+    if (!station.options.customAttr?.stationUrlSegment) return null;
+    const {
+        assetId,
+        weatherDescription,
+        stationName,
+        stationUrlSegment,
+        stationId,
+    }: MarkerCustomAttrs = station.options.customAttr;
     const triggerStationModal = (
         <StationLink
             pageName="live-weather-conditions"
             lang={selectedLanguage}
             stationId={stationId}
-            stationName={stationName || ""}
+            urlSegment={stationUrlSegment}
         >
             <section className="flex cursor-pointer items-center gap-3">
                 <div className="size-[32px]">

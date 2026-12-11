@@ -1,6 +1,11 @@
 import StationPage from "@/components/StationPage/StationPage";
 import { getCachedStationPageData } from "@/components/StationPage/helpers/fetchStationPageData";
-import { properStationName } from "@/helpers/createStationName";
+import { permanentRedirect } from "next/navigation";
+import {
+    isCanonicalStationUrlSegment,
+    stationNameFromUrlSegment,
+    stationUrlSegment,
+} from "@/helpers/stationUrlSegment";
 import { getT } from "@/i18n";
 import StationStructuredData from "@/components/Seo/StationStructuredData";
 import StationUnavailable from "@/components/StationUnavailable/StationUnavailable";
@@ -16,9 +21,11 @@ type StationPageProps = {
 
 export async function generateMetadata(props: StationPageProps) {
     const params = await props.params;
-    const stationName = decodeURI(properStationName(params.name));
     const { t, i18n } = await getT("pages");
     const { currentWeather } = await getCachedStationPageData(params.lng, +params.id);
+    const station = currentWeather?.weather_station_id;
+    const stationName = station?.name ?? stationNameFromUrlSegment(params.name);
+    const urlSegment = station ? stationUrlSegment(station) : params.name;
 
     const keywords_en = [
         `${stationName} weather`,
@@ -45,18 +52,18 @@ export async function generateMetadata(props: StationPageProps) {
         description: t("stationIndividual.description", { station: stationName }),
         keywords: i18n.language === "en" ? keywords_en : keywords_el,
         alternates: {
-            canonical: `/${params.lng}/station/${params.id}/${params.name}`,
+            canonical: `/${params.lng}/station/${params.id}/${urlSegment}`,
             languages: {
-                en: `/en/station/${params.id}/${params.name}`,
-                el: `/el/station/${params.id}/${params.name}`,
-                "x-default": `/en/station/${params.id}/${params.name}`,
+                en: `/en/station/${params.id}/${urlSegment}`,
+                el: `/el/station/${params.id}/${urlSegment}`,
+                "x-default": `/en/station/${params.id}/${urlSegment}`,
             },
         },
         openGraph: {
             title: t("stationIndividual.title", { station: stationName }),
             description: t("stationIndividual.description", { station: stationName }),
-            url: `${configuration.metadata.site_url}/${params.lng}/station/${params.id}/${params.name}`,
-            siteName: t("stationIndividual.title", { station: stationName }),
+            url: `${configuration.metadata.site_url}/${params.lng}/station/${params.id}/${urlSegment}`,
+            siteName: configuration.metadata.site_name,
             locale: i18n.language,
             type: "website",
         },
@@ -80,6 +87,11 @@ export default async function StationPageView(props: StationPageProps) {
         return <StationUnavailable lng={lng} t={t} variant="page" />;
     }
 
+    const canonicalUrlSegment = stationUrlSegment(result.currentWeather.weather_station_id);
+    if (!isCanonicalStationUrlSegment(name, result.currentWeather.weather_station_id)) {
+        permanentRedirect(`/${lng}/station/${id}/${canonicalUrlSegment}`);
+    }
+
     const {
         weatherData,
         currentWeather,
@@ -97,7 +109,7 @@ export default async function StationPageView(props: StationPageProps) {
                 stationName={currentWeather.weather_station_id.name}
                 lng={lng}
                 routeSegment="station"
-                nameSegment={name}
+                nameSegment={canonicalUrlSegment}
             />
             <StationPage
                 params={params}

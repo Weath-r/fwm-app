@@ -1,7 +1,7 @@
 import { getLatestReadings } from "@/services/getLatestReadings";
 import { WeatherDataResponse } from "@/types";
 import { calculateWindToBft } from "@/utils/weatherConvertUnits";
-import { urlStationName } from "@/helpers/createStationName";
+import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 import HomepageStationsSectionView, {
     type StationCardData,
 } from "@/components/Home/Stations/HomepageStationsSectionView";
@@ -29,7 +29,7 @@ function toCardData(station: WeatherDataResponse, lng: string): StationCardData 
         temperature: Math.round(station.temperature),
         windBeaufort: calculateWindToBft(station.windspd),
         rainMm: Math.round((station.percipitation ?? 0) * 10) / 10,
-        href: `/${lng}/station/${weatherStation.id}/${urlStationName(translatedName)}`,
+        href: `/${lng}/station/${weatherStation.id}/${stationUrlSegment(weatherStation)}`,
     };
 }
 

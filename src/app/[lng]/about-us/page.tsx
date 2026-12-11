@@ -3,6 +3,7 @@ import JsonLd from "@/components/Seo/JsonLd";
 import { buildAboutPageSchema, buildBreadcrumbSchema } from "@/helpers/seo/structuredData";
 import configuration from "@/app/appConfig";
 import Link from "next/link";
+import { buildSocialMetadata } from "@/helpers/seo/socialMetadata";
 
 type AboutUsParams = {
     params: Promise<{
@@ -43,12 +44,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lng: stri
                 "x-default": "/en/about-us",
             },
         },
-        openGraph: {
+        ...buildSocialMetadata({
             title: t("aboutUs.title"),
             description: t("aboutUs.description"),
             url: `${configuration.metadata.site_url}/${lng}/about-us`,
-            type: "website",
-        },
+            locale: lng,
+        }),
     };
 }
 
