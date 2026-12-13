@@ -2,6 +2,8 @@ import "../globals.css";
 import { Commissioner } from "next/font/google";
 import Header from "@/components/Header/Header";
 import UmamiScript from "@/components/Analytics/UmamiScript";
+import SiteFooter from "@/components/Footer/SiteFooter";
+import SiteFooterVisibility from "@/components/Footer/SiteFooterVisibility";
 
 import { Suspense } from "react";
 import DayjsLocaleProvider from "@/providers/DayjsLocaleProvider";
@@ -146,10 +148,15 @@ export default async function RootLayout({ children, params }: Readonly<RootLayo
                 <JsonLd data={siteGraph} />
                 <ConfigStoreHydrator featureFlags={featureFlags} menu={menu} />
                 <DayjsLocaleProvider locale={lng} />
-                <Suspense fallback={<div>Loading...</div>}>
-                    <Header></Header>
-                    {children}
-                </Suspense>
+                <div className="min-h-dvh">
+                    <Suspense fallback={<div>Loading...</div>}>
+                        <Header></Header>
+                        {children}
+                    </Suspense>
+                </div>
+                <SiteFooterVisibility>
+                    <SiteFooter lng={lng} />
+                </SiteFooterVisibility>
                 <div id="portal"></div>
                 <UmamiScript />
             </body>

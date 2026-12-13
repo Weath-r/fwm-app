@@ -42,6 +42,7 @@ export function buildOrganizationSchema(): SchemaObject {
             "@type": "Place",
             name: "Central Greece",
         },
+        sameAs: [configuration.metadata.bluesky_url],
     };
 }
 

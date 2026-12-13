@@ -1,0 +1,19 @@
+{
+    "brandLine": "Live weather from local weather stations across Central Greece.",
+    "logoLabel": "myWEATHR - Home",
+    "groups": {
+        "weather": "Weather",
+        "about": "About",
+        "contact": "Contact"
+    },
+    "links": {
+        "home": "Home",
+        "weatherMap": "Weather map",
+        "stations": "Weather stations",
+        "warnings": "Warnings",
+        "fthiotidaForecast": "Fthiotida forecast",
+        "blog": "Blog",
+        "aboutUs": "About us",
+        "privacy": "Privacy"
+    }
+}
