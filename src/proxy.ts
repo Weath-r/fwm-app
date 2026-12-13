@@ -10,7 +10,7 @@ acceptLanguage.languages(languages);
 
 export const config = {
     matcher: [
-        "/((?!api|_next/static|_next/image|sitemap|blog|embed|robots.txt|assets|favicon.ico|sw.js).*)",
+        "/((?!api|_next/static|_next/image|sitemap|blog|embed|robots.txt|assets|favicon.ico|sw.js|[^/]+\\.[a-z0-9]+$).*)",
     ],
 };
 

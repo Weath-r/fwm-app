@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Viewport } from "next";
 import UmamiScript from "@/components/Analytics/UmamiScript";
 import configuration from "@/app/appConfig";
-import BlogFooter from "@/components/Blog/BlogFooter";
+import SiteFooter from "@/components/Footer/SiteFooter";
 import { BLOG_INDEX_DESCRIPTION } from "@/helpers/blog/blogIndexMetadata";
 
 const fontFamily = Commissioner({
@@ -56,7 +56,7 @@ export default function BlogLayout({ children }: Readonly<BlogLayoutProps>) {
                     </div>
                 </header>
                 {children}
-                <BlogFooter />
+                <SiteFooter lng="el" />
                 <UmamiScript />
             </body>
         </html>

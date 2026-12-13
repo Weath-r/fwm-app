@@ -146,6 +146,7 @@ src/
 │   │   ├── utils/warningsHelpers.ts
 │   │   └── components/                     # WarningsTableData, HazardIcon, legends
 │   ├── Header/
+│   ├── Footer/                             # SiteFooter (RSC, all /[lng] pages except weather-map, and blog)
 │   ├── Graphs/                             # AreaGraphDateTime, LineGraphDateTime
 │   └── MapControls/MapControls.tsx
 ├── stores/                                 # Zustand state
