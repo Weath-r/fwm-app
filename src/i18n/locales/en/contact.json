@@ -1,0 +1,30 @@
+{
+    "trigger": "Contact us",
+    "dialog": {
+        "title": "Contact us",
+        "intro": "Contact us about anything related to myWeathr.com",
+        "close": "Close",
+        "fields": {
+            "name": "Name",
+            "email": "Email",
+            "message_body": "Message"
+        },
+        "errors": {
+            "name": "Enter your name.",
+            "email": "Check the email, e.g. maria@example.com.",
+            "message_body": "Write at least 10 characters.",
+            "messageTooLong": "Your message is over 5000 characters. Shorten it to send it.",
+            "challenge": "The security check has not finished. Wait a moment and try again.",
+            "unavailable": "The security check did not load."
+        },
+        "submit": "Send message",
+        "sending": "Sending…",
+        "retry": "Try again",
+        "failureTitle": "Your message was not sent.",
+        "failureHint": "Try again in a few minutes.",
+        "successTitle": "Your message was sent",
+        "successHint": "Thank you for writing to us. If it needs a reply, we will send it to",
+        "privacyNote": "We only use your details to reply to you.",
+        "privacyLink": "Privacy"
+    }
+}

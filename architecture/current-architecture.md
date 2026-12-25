@@ -7,8 +7,10 @@
 
 ## 1. System context
 
-The Next.js app is a **read-only consumer of Directus REST**. All writes happen upstream
-(crawlers, GRIB processing); the app never mutates data.
+The Next.js app is a **consumer of Directus REST**. Weather data is only written upstream
+(crawlers, GRIB processing). The app's one write is the footer contact form: the browser posts to
+`/api/contact`, which verifies a Cloudflare Turnstile token and creates an `items/messages` record
+through the Directus public role. A Directus Flow then notifies the owner.
 
 ```mermaid
 flowchart LR
@@ -24,17 +26,21 @@ flowchart LR
     end
 
     subgraph fwmapp["fwm-app (Next.js 16)"]
-        server["Next.js server<br/>RSC + Data Cache<br/>/api/revalidate, /api/share-card"]
+        server["Next.js server<br/>RSC + Data Cache<br/>/api/revalidate, /api/share-card,<br/>/api/contact"]
         browser["Browser<br/>client components, stores,<br/>Leaflet / MapLibre maps"]
         server -->|"HTML + RSC payload"| browser
     end
 
     umami["Umami analytics<br/>self-hosted, stats.myweathr.com"]
+    turnstile["Cloudflare Turnstile<br/>contact form spam check"]
 
     crawlers -->|"writes weather_data,<br/>warnings, stations"| directus
     pyservice -->|"uploads forecast JSON assets"| directus
     server -->|"REST (uncached or Data Cache)"| directus
     browser -->|"REST (direct, public role)"| directus
+    server -->|"creates contact messages"| directus
+    server -->|"siteverify"| turnstile
+    browser -.->|"widget, when the form opens"| turnstile
     browser -.->|"/u/script.js, /u/api/send<br/>(same origin, routed by nginx)"| umami
 ```
 
@@ -72,7 +78,7 @@ flowchart TB
 
     ds["DataService — src/services/DataService.ts<br/>single transport chokepoint: fetch → Zod parse → typed result | DataServiceError"]
 
-    directus["Directus REST<br/>items/weather_stations · items/weather_data<br/>items/weather_data_aggregated_monthly · items/historical_climatological_data<br/>items/weather_warnings · items/hazard_types · items/warning_levels<br/>items/weather_forecasts · items/fthiotida_forecasts<br/>items/frost_data · items/environmental_data · files · assets"]
+    directus["Directus REST<br/>items/weather_stations · items/weather_data<br/>items/weather_data_aggregated_monthly · items/historical_climatological_data<br/>items/weather_warnings · items/hazard_types · items/warning_levels<br/>items/weather_forecasts · items/fthiotida_forecasts<br/>items/frost_data · items/environmental_data · files · assets<br/>items/messages (create only)"]
 
     routes --> state
     routes --> serverData

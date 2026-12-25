@@ -1,10 +1,10 @@
 import { getT } from "@/i18n";
+import ContactDialog from "@/components/Contact/ContactDialog";
+import { getContactTranslations } from "@/components/Contact/getContactTranslations";
 import JsonLd from "@/components/Seo/JsonLd";
 import { buildBreadcrumbSchema } from "@/helpers/seo/structuredData";
 import configuration from "@/app/appConfig";
 import { buildSocialMetadata } from "@/helpers/seo/socialMetadata";
-
-const CONTACT_EMAIL = "privacy@myweathr.com";
 
 type PrivacyParams = {
     params: Promise<{
@@ -47,13 +47,9 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
     );
 }
 
-const contactLink = (
-    <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
-        {CONTACT_EMAIL}
-    </a>
-);
+type RenderContactLink = (label: string) => React.ReactNode;
 
-const englishVersion = (
+const renderEnglishVersion = (contactLink: RenderContactLink) => (
     <main className="relative flex flex-1 flex-col">
         <div className="mx-4 mt-4 md:container md:mx-auto">
             <div className="flex flex-1 flex-col items-center justify-center text-primary">
@@ -62,9 +58,9 @@ const englishVersion = (
                     <p className="mb-2">
                         MyWeathr does not sell data, show ads or build profiles of its visitors.
                         This page explains what is recorded when you use the site, why, and for how
-                        long. Questions or requests: {contactLink}.
+                        long. Questions or requests: {contactLink("contact form")}.
                     </p>
-                    <p className="text-sm text-primary/60">Last updated: 3 December 2026</p>
+                    <p className="text-sm text-primary/60">Last updated: 24 December 2026</p>
                 </div>
                 <div className={cardClass}>
                     <h4 className={headingClass}>Server logs</h4>
@@ -101,6 +97,22 @@ const englishVersion = (
                     </p>
                 </div>
                 <div className={cardClass}>
+                    <h4 className={headingClass}>Contact form</h4>
+                    <p className="mb-2">
+                        When you send us a message, we store your name, email address and message on
+                        our own server. We use them only to handle your request and reply to you,
+                        and delete them once it is <span className="font-bold">resolved</span>.
+                    </p>
+                    <p>
+                        Opening the form loads{" "}
+                        <ExternalLink href="https://www.cloudflare.com/turnstile-privacy-policy/">
+                            Cloudflare Turnstile
+                        </ExternalLink>
+                        , which protects it from spam. Cloudflare receives your IP address and
+                        browser details under its own privacy policy.
+                    </p>
+                </div>
+                <div className={cardClass}>
                     <h4 className={headingClass}>Cookies</h4>
                     <ul className="flex list-disc flex-col gap-1 pl-5">
                         <li>
@@ -127,9 +139,9 @@ const englishVersion = (
                     <h4 className={headingClass}>Your rights</h4>
                     <p className="mb-2">
                         Under the GDPR you can ask for access to, correction or deletion of your
-                        data, restrict its use or object to it. Write to {contactLink}. For server
-                        logs, tell us your IP address and the time of your visit, as we have no
-                        other way to find your entries.
+                        data, restrict its use or object to it. Write to us through the{" "}
+                        {contactLink("contact form")}. For server logs, tell us your IP address and
+                        the time of your visit, as we have no other way to find your entries.
                     </p>
                 </div>
             </div>
@@ -137,7 +149,7 @@ const englishVersion = (
     </main>
 );
 
-const greekVersion = (
+const renderGreekVersion = (contactLink: RenderContactLink) => (
     <main className="relative flex flex-1 flex-col">
         <div className="mx-4 mt-4 md:container md:mx-auto">
             <div className="flex flex-1 flex-col items-center justify-center text-primary">
@@ -146,10 +158,11 @@ const greekVersion = (
                     <p className="mb-2">
                         Το MyWeathr δεν πουλά δεδομένα, δεν προβάλλει διαφημίσεις και δεν δημιουργεί
                         προφίλ επισκεπτών. Εδώ εξηγούμε τι καταγράφεται όταν χρησιμοποιείτε την
-                        ιστοσελίδα, γιατί και για πόσο. Ερωτήσεις ή αιτήματα: {contactLink}.
+                        ιστοσελίδα, γιατί και για πόσο. Ερωτήσεις ή αιτήματα:{" "}
+                        {contactLink("φόρμα επικοινωνίας")}.
                     </p>
                     <p className="text-sm text-primary/60">
-                        Τελευταία ενημέρωση: 3 Δεκεμβρίου 2026
+                        Τελευταία ενημέρωση: 24 Δεκεμβρίου 2026
                     </p>
                 </div>
                 <div className={cardClass}>
@@ -192,6 +205,24 @@ const greekVersion = (
                     </p>
                 </div>
                 <div className={cardClass}>
+                    <h4 className={headingClass}>Φόρμα επικοινωνίας</h4>
+                    <p className="mb-2">
+                        Όταν μας στέλνετε μήνυμα, αποθηκεύουμε το όνομα, το email και το μήνυμά σας
+                        στον δικό μας διακομιστή. Τα χρησιμοποιούμε μόνο για να εξετάσουμε το αίτημά
+                        σας και να σας απαντήσουμε, και τα διαγράφουμε μόλις{" "}
+                        <span className="font-bold">ολοκληρωθεί</span>.
+                    </p>
+                    <p>
+                        Όταν ανοίγετε τη φόρμα, φορτώνεται το{" "}
+                        <ExternalLink href="https://www.cloudflare.com/turnstile-privacy-policy/">
+                            Cloudflare Turnstile
+                        </ExternalLink>
+                        , που την προστατεύει από ανεπιθύμητα μηνύματα. Η Cloudflare λαμβάνει τη
+                        διεύθυνση IP σας και στοιχεία του προγράμματος περιήγησης, σύμφωνα με τη
+                        δική της πολιτική απορρήτου.
+                    </p>
+                </div>
+                <div className={cardClass}>
                     <h4 className={headingClass}>Cookies</h4>
                     <ul className="flex list-disc flex-col gap-1 pl-5">
                         <li>
@@ -219,9 +250,9 @@ const greekVersion = (
                     <p className="mb-2">
                         Σύμφωνα με τον ΓΚΠΔ μπορείτε να ζητήσετε πρόσβαση, διόρθωση ή διαγραφή των
                         δεδομένων σας, περιορισμό της χρήσης τους ή να αντιταχθείτε σε αυτή. Γράψτε
-                        μας στο {contactLink}. Για τα αρχεία καταγραφής, αναφέρετε τη διεύθυνση IP
-                        σας και την ώρα της επίσκεψης, καθώς δεν έχουμε άλλο τρόπο να βρούμε τις
-                        εγγραφές σας.
+                        μας μέσω της {contactLink("φόρμας επικοινωνίας")}. Για τα αρχεία καταγραφής,
+                        αναφέρετε τη διεύθυνση IP σας και την ώρα της επίσκεψης, καθώς δεν έχουμε
+                        άλλο τρόπο να βρούμε τις εγγραφές σας.
                     </p>
                 </div>
             </div>
@@ -232,6 +263,12 @@ const greekVersion = (
 export default async function Privacy(props: PrivacyParams) {
     const { lng } = await props.params;
     const { t } = await getT("pages");
+    const contact = await getContactTranslations(lng);
+    const contactLink: RenderContactLink = (label) => (
+        <ContactDialog lng={lng} copy={contact.dialog} triggerClassName={`${linkClass} underline`}>
+            {label}
+        </ContactDialog>
+    );
     const breadcrumbSchema = buildBreadcrumbSchema([
         { name: t("breadcrumbs.home"), url: `/${lng}` },
         { name: t("breadcrumbs.privacy"), url: `/${lng}/privacy` },
@@ -240,7 +277,7 @@ export default async function Privacy(props: PrivacyParams) {
     return (
         <>
             <JsonLd data={breadcrumbSchema} />
-            {lng === "el" ? greekVersion : englishVersion}
+            {lng === "el" ? renderGreekVersion(contactLink) : renderEnglishVersion(contactLink)}
         </>
     );
 }
