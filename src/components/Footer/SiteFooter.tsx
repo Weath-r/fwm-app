@@ -3,6 +3,8 @@ import Link from "next/link";
 import i18next from "@/i18n/i18next";
 import configuration from "@/app/appConfig";
 import SvgInline from "@/components/Common/SvgInline";
+import ContactDialog from "@/components/Contact/ContactDialog";
+import { getContactTranslations } from "@/components/Contact/getContactTranslations";
 import FooterLink from "./FooterLink";
 import { FOOTER_LINK_CLASS } from "./footerStyles";
 
@@ -47,7 +49,8 @@ const FooterIcon = ({ path }: { path: string }) => (
 export default async function SiteFooter({ lng }: SiteFooterProps) {
     await i18next.loadNamespaces("footer");
     const t = i18next.getFixedT(lng, "footer");
-    const { site_name, contact_email, bluesky_url } = configuration.metadata;
+    const contact = await getContactTranslations(lng);
+    const { site_name, bluesky_url } = configuration.metadata;
     const currentYear = new Date().getFullYear();
 
     return (
@@ -88,10 +91,14 @@ export default async function SiteFooter({ lng }: SiteFooterProps) {
                 ))}
                 <div className="flex flex-col lg:gap-3">
                     <h2 className={GROUP_HEADING_CLASS}>{t("groups.contact")}</h2>
-                    <a href={`mailto:${contact_email}`} className={`${FOOTER_LINK_CLASS} gap-2.5`}>
+                    <ContactDialog
+                        lng={lng}
+                        copy={contact.dialog}
+                        triggerClassName={`${FOOTER_LINK_CLASS} gap-2.5 text-left`}
+                    >
                         <FooterIcon path="/icons/mail.svg" />
-                        {contact_email}
-                    </a>
+                        {contact.trigger}
+                    </ContactDialog>
                     <a
                         href={bluesky_url}
                         target="_blank"

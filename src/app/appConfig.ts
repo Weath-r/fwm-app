@@ -12,7 +12,6 @@ type AppConfig = {
     metadata: {
         site_name: string;
         site_url: string;
-        contact_email: string;
         bluesky_url: string;
     };
 };
@@ -38,7 +37,6 @@ const configuration: AppConfig = {
     metadata: {
         site_name: "myWEATHR",
         site_url: "https://myweathr.com",
-        contact_email: "info@myweathr.com",
         bluesky_url: "https://bsky.app/profile/myweathr.com",
     },
 };

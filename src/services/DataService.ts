@@ -16,6 +16,7 @@ import {
     BlogPost,
     BlogCategory,
 } from "@/types";
+import type { ContactMessage } from "@/schemas/ContactMessage";
 import configuration from "@/app/appConfig";
 import { z } from "zod";
 import {
@@ -76,6 +77,7 @@ export class DataService {
         ASSETS: "assets",
         BLOG_POSTS: "items/blog",
         BLOG_CATEGORIES: "items/blog_categories",
+        MESSAGES: "items/messages",
     };
 
     constructor() {
@@ -89,10 +91,15 @@ export class DataService {
     // `next` opts a call into the Next.js Data Cache (revalidate window + tags).
     // Omitted, the fetch is uncached — matching the previous Axios behaviour, so
     // only callers that pass cache options are cached.
-    private request = async (endpoint: string, next?: NextFetchRequestConfig): Promise<any> => {
+    private request = async (
+        endpoint: string,
+        next?: NextFetchRequestConfig,
+        init?: Pick<RequestInit, "method" | "body">
+    ): Promise<any> => {
         let response: Response;
         try {
             response = await fetch(`${this.baseUrl}/${endpoint}`, {
+                ...init,
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json",
@@ -107,6 +114,10 @@ export class DataService {
                 `Request failed for ${endpoint}: ${response.statusText}`,
                 response.status
             );
+        }
+        // Directus answers 204 when the role may create an item but not read it back.
+        if (response.status === 204) {
+            return null;
         }
         return response.json();
     };
@@ -129,6 +140,18 @@ export class DataService {
             throw error;
         }
         return res as T;
+    };
+
+    // ============================================
+    // MESSAGES DOMAIN
+    // ============================================
+    createContactMessage = async (
+        message: ContactMessage & { referrer: string }
+    ): Promise<void> => {
+        await this.request(this.ENDPOINTS.MESSAGES, undefined, {
+            method: "POST",
+            body: JSON.stringify(message),
+        });
     };
 
     // ============================================

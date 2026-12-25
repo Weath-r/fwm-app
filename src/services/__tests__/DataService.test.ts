@@ -73,6 +73,41 @@ describe("DataService", () => {
 
         dataService = new DataService();
     });
+    describe("Contact messages", () => {
+        const message = {
+            name: "Maria",
+            email: "maria@example.com",
+            message_body: "Hello from Stylida",
+            referrer: "myWeathr.com - Contact form",
+        };
+
+        it("posts the message and accepts an empty 204 response", async () => {
+            (global.fetch as jest.Mock).mockResolvedValue({
+                ok: true,
+                status: 204,
+                json: async () => {
+                    throw new SyntaxError("Unexpected end of JSON input");
+                },
+            });
+
+            await expect(dataService.createContactMessage(message)).resolves.toBeUndefined();
+
+            const [url, init] = (global.fetch as jest.Mock).mock.calls[0];
+            expect(url).toMatch(/\/items\/messages$/);
+            expect(init.method).toBe("POST");
+            expect(JSON.parse(init.body)).toEqual(message);
+        });
+
+        it("throws a DataServiceError when Directus rejects the message", async () => {
+            mockHttpError(403);
+
+            await expect(dataService.createContactMessage(message)).rejects.toMatchObject({
+                name: "DataServiceError",
+                status: 403,
+            });
+        });
+    });
+
     describe("Weather Stations", () => {
         describe("fetchWeatherStations", () => {
             it("should fetch weather stations successfully", async () => {

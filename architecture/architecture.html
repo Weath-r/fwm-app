@@ -138,8 +138,10 @@
 
 <!-- ============================== TAB 1: CURRENT ============================== -->
 <section class="tab active" id="tabCurrent">
-    <p><span class="pill">as-is</span>The Next.js app is a <strong>read-only consumer of Directus
-    REST</strong>. Writes happen upstream (crawlers, GRIB processing). Both the Next.js server and
+    <p><span class="pill">as-is</span>The Next.js app is a <strong>consumer of Directus
+    REST</strong>. Weather data is only written upstream (crawlers, GRIB processing). The app's one
+    write is the footer contact form: <code>/api/contact</code> verifies a Cloudflare Turnstile token
+    and creates an <code>items/messages</code> record. For reads, both the Next.js server and
     the browser call Directus directly through the same <code>DataService</code>
     (fetch → Zod parse → typed result).</p>
 
@@ -2864,15 +2866,19 @@ const DIAGRAMS = {
         directus --- pg
     end
     subgraph fwmapp["fwm-app (Next.js 16)"]
-        server["Next.js server<br/>RSC + Data Cache<br/>/api/revalidate, /api/share-card"]
+        server["Next.js server<br/>RSC + Data Cache<br/>/api/revalidate, /api/share-card,<br/>/api/contact"]
         browser["Browser<br/>client components, stores,<br/>Leaflet / MapLibre maps"]
         server -->|"HTML + RSC payload"| browser
     end
     umami["Umami analytics<br/>self-hosted, stats.myweathr.com"]
+    turnstile["Cloudflare Turnstile<br/>contact form spam check"]
     crawlers -->|"writes weather_data,<br/>warnings, stations"| directus
     pyservice -->|"uploads forecast JSON assets"| directus
     server -->|"REST (uncached or Data Cache)"| directus
     browser -->|"REST (direct, public role)"| directus
+    server -->|"creates contact messages"| directus
+    server -->|"siteverify"| turnstile
+    browser -.->|"widget, when the form opens"| turnstile
     browser -.->|"/u/script.js, /u/api/send<br/>(same origin, routed by nginx)"| umami`
     },
     layering: {
@@ -2900,7 +2906,7 @@ const DIAGRAMS = {
         revalidate --> getters
     end
     ds["DataService — src/services/DataService.ts<br/>single transport chokepoint:<br/>fetch → Zod parse → typed result | DataServiceError"]
-    directus["Directus REST<br/>items/weather_stations · items/weather_data<br/>items/weather_data_aggregated_monthly · items/historical_climatological_data<br/>items/weather_warnings · items/hazard_types · items/warning_levels<br/>items/weather_forecasts · items/fthiotida_forecasts<br/>items/frost_data · items/environmental_data · files · assets"]
+    directus["Directus REST<br/>items/weather_stations · items/weather_data<br/>items/weather_data_aggregated_monthly · items/historical_climatological_data<br/>items/weather_warnings · items/hazard_types · items/warning_levels<br/>items/weather_forecasts · items/fthiotida_forecasts<br/>items/frost_data · items/environmental_data · files · assets<br/>items/messages (create only)"]
     routes --> state
     routes --> serverData
     state --> ds

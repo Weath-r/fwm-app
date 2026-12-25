@@ -48,6 +48,7 @@ src/
 │   ├── globals.css
 │   ├── api/
 │   │   ├── [lng]/share-card/route.tsx      # OG share-card image generation
+│   │   ├── contact/route.ts                # Contact form: Turnstile check, then Directus `messages`
 │   │   └── revalidate/route.ts             # Secret-gated on-demand Data Cache invalidation
 │   ├── embed/[lng]/                        # Partner embed: own root layout, no site chrome (see docs/embeded.md)
 │   │   ├── layout.tsx
@@ -110,6 +111,7 @@ src/
 │   │   └── Warnings/                       # HomepageWarningsSection, ...View, ...Skeleton
 │   ├── Seo/                                # JsonLd.tsx, StationStructuredData.tsx
 │   ├── NotFound/                           # NotFoundPage, OffGridStationScene, module CSS
+│   ├── Contact/                            # Footer contact modal: ContactDialog, ContactForm, TurnstileWidget
 │   ├── StationUnavailable/StationUnavailable.tsx
 │   ├── ShareableCards/                     # OG / share card templates
 │   │   ├── CurrentWeatherShareableCard.tsx
@@ -200,7 +202,7 @@ src/
 ├── i18n/                                   # i18next config + locales
 │   └── locales/{en,el}/                    # common, forecasts, pages, station, stationModal,
 │                                           # warnings, weather_conditions, weather_icons,
-│                                           # homepage, aqi, uv, notFound, shareableCards, stationUnavailable
+│                                           # homepage, aqi, uv, contact, notFound, shareableCards, stationUnavailable
 ├── assets/                                 # logos/, styles/spinner.css
 ├── __MOCKS__/                              # forecastMockResponse.json, serverOnly.ts
 └── proxy.ts                                # Language-detection request proxy (Next.js proxy convention)
@@ -264,11 +266,13 @@ NEXT_PUBLIC_UMAMI_WEBSITE_ID=
 NEXT_PUBLIC_FORECAST_JSON_FOLDER=
 NEXT_PUBLIC_ASSETS_VERSION=
 NEXT_PUBLIC_MAPBOX_TOKEN=
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 
 CONFIG_REVALIDATE_SECRET=
+TURNSTILE_SECRET_KEY=
 ```
 
-`NEXT_PUBLIC_*` variables are browser-exposed — do not store secrets in them. `CONFIG_REVALIDATE_SECRET` (also read as `REVALIDATE_SECRET`) is server-only and gates `/api/revalidate`.
+`NEXT_PUBLIC_*` variables are browser-exposed — do not store secrets in them. `CONFIG_REVALIDATE_SECRET` (also read as `REVALIDATE_SECRET`) is server-only and gates `/api/revalidate`. `TURNSTILE_SECRET_KEY` is server-only, read at runtime by `/api/contact`.
 
 ## Key Patterns
 
