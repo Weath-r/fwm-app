@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import "dayjs/locale/el";
 import relativeTime from "dayjs/plugin/relativeTime";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import timezone from "dayjs/plugin/timezone";
@@ -26,16 +27,13 @@ export const utcDateWithTimeInGreeceTz = (inputDate: Date | string): string => {
 };
 
 export async function setDayjsLocale(locale: string) {
-    if (locale === "el") {
-        await import("dayjs/locale/el");
-    }
     dayjs.locale(locale);
 }
 
 export default dayjs;
 
-export const timeFromNowUtil = (inputDate: Date | string, suffix: boolean = false): string => {
-    return dayjs(inputDate).fromNow(suffix);
+export const timeFromNowUtil = (inputDate: Date | string, lng: string): string => {
+    return dayjs(inputDate).locale(lng).fromNow();
 };
 
 export const timeOnlyUtil = (inputDate: Date | string): string => {
@@ -50,16 +48,8 @@ export const dayWithNameNoMonthUtil = (inputDate: Date | string): string => {
     return dayjs(inputDate).format("dddd, DD");
 };
 
-export const dayWithNameUtilWithCustom = (inputDate: Date | string): string => {
-    return dayjs(inputDate, ["DD-MM-YYYY"]).format("ddd, DD");
-};
-
 export const fullDateWithTime = (inputDate: Date | string): string => {
     return dayjs(inputDate).format("DD/MM/YYYY, HH:mm");
-};
-
-export const fullDateNoTime = (inputDate: Date | string): string => {
-    return dayjs(inputDate).format("DD/MM/YYYY");
 };
 
 export const dateWithNameTime = (inputDate: Date | string): string => {
@@ -76,10 +66,6 @@ export const dateWithTime = (inputDate: Date | string): string => {
 
 export const dateObjectWithMonthYear = (inputDate: string): dayjs.Dayjs => {
     return dayjs(inputDate, ["M-YYYY"]);
-};
-
-export const dateObjectInputDDMMYY = (inputDate: string): dayjs.Dayjs => {
-    return dayjs(inputDate, ["DD/MM/YYYY"]);
 };
 
 export const dateOnlyMonthYear = (inputDate: Date | string | number): string => {

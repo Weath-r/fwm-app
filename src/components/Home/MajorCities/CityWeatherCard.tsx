@@ -4,17 +4,10 @@ import Link from "next/link";
 import BaseWeatherIcon from "@/components/BaseComponents/BaseWeatherIcon";
 import { useT } from "@/i18n/client";
 import { Measurements } from "@/types/measurements";
-import { StationEnvironmentalConditions } from "@/types";
+import { ForecastSlot, StationEnvironmentalConditions } from "@/types";
 import SVGInline from "@/components/Common/SvgInline";
 import { AirQualityCalculateCategory, UVCalculateCategory } from "@/helpers/weatherCalculations";
 import { AirQualityColorList, UVColorList } from "@/constants/Colors";
-
-type ForecastSlot = {
-    time: string;
-    temp: number;
-    assetId: string;
-    description: string;
-};
 
 export type CityWeatherCardProps = {
     city: string;
@@ -42,6 +35,8 @@ export default function CityWeatherCard({
     environmentalConditions,
 }: Readonly<CityWeatherCardProps>) {
     const { t } = useT("weather_conditions");
+    const { t: tHomepage } = useT("homepage");
+    const { t: tWeatherIcons } = useT("weather_icons");
     const { t: tUv } = useT("uv");
     const { t: tAqi } = useT("aqi");
 
@@ -63,7 +58,7 @@ export default function CityWeatherCard({
             <div className="relative h-52 overflow-hidden">
                 <Image
                     src={imageSrc}
-                    alt={`${city} cityscape`}
+                    alt={tHomepage("majorCities.photo", { city })}
                     fill
                     sizes="(max-width: 640px) 80vw, 288px"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -75,7 +70,7 @@ export default function CityWeatherCard({
                     <div className="size-16 mb-1">
                         <BaseWeatherIcon
                             assetId={currentAssetId}
-                            weatherDescriptionText={currentDescription}
+                            weatherDescriptionText={tWeatherIcons(currentDescription)}
                         />
                     </div>
                     <h2 className="text-white text-xl font-bold tracking-wide">{city}</h2>
@@ -176,7 +171,9 @@ export default function CityWeatherCard({
                             <div className="size-6">
                                 <BaseWeatherIcon
                                     assetId={slot.assetId}
-                                    weatherDescriptionText={slot.description}
+                                    weatherDescriptionText={tHomepage("majorCities.forecastAt", {
+                                        hour: slot.hour,
+                                    })}
                                 />
                             </div>
                             <span className="text-secondary text-xs font-semibold">
@@ -188,7 +185,7 @@ export default function CityWeatherCard({
                 </div>
 
                 <p className="text-right text-secondary/50 text-xs mt-auto opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    View details
+                    {tHomepage("majorCities.viewDetails")}
                 </p>
             </div>
         </Link>

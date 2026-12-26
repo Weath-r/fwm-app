@@ -1,16 +1,15 @@
 import CityWeatherCard, {
     type CityWeatherCardProps,
 } from "@/components/Home/MajorCities/CityWeatherCard";
-import dayjs, { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
 import { DataService } from "@/services/DataService";
 import { getLatestReadings } from "@/services/getLatestReadings";
+import { buildForecastSlots } from "@/helpers/stationForecast";
 import { toStationReading } from "@/helpers/stationReading";
 import { resolveEnvironmentalConditions } from "@/helpers/weatherCalculations";
 import { assetUrl } from "@/helpers/assetsHandling";
 import {
     WeatherDataResponse,
     WeatherForecastResponse,
-    ForecastStructure,
     StationEnvironmentalConditions,
     StationReading,
 } from "@/types";
@@ -29,46 +28,6 @@ type BuildCityCardProps = {
     lng: string;
 };
 
-function pickForecastSlots(
-    forecast: ForecastStructure | undefined
-): CityWeatherCardProps["forecast"] {
-    if (!forecast) return [];
-
-    const now = dayjs().tz(GREECE_TIMEZONE);
-    const todayStart = now.startOf("day");
-    const nowMs = now.valueOf();
-    const tomorrowStartMs = todayStart.add(1, "day").valueOf();
-
-    const nextCanonicalMs =
-        [0, 6, 12, 18]
-            .map((hour) => todayStart.hour(hour).valueOf())
-            .find((slotMs) => slotMs > nowMs) ?? tomorrowStartMs;
-
-    return Array.from({ length: 4 }, (_item, slotIndex) => {
-        const targetMs = nextCanonicalMs + slotIndex * 6 * 3600 * 1000;
-        const closest = forecast.hourly.time.reduce((best, entry) =>
-            Math.abs(dayjs.tz(entry, GREECE_TIMEZONE).valueOf() - targetMs) <
-            Math.abs(dayjs.tz(best, GREECE_TIMEZONE).valueOf() - targetMs)
-                ? entry
-                : best
-        );
-
-        const closestIndex = forecast.hourly.time.indexOf(closest);
-        const hour = dayjs(targetMs).tz(GREECE_TIMEZONE).hour();
-
-        const isTomorrow = targetMs >= tomorrowStartMs;
-        const timeLabel = isTomorrow
-            ? `+1 ${String(hour).padStart(2, "0")}:00`
-            : `${String(hour).padStart(2, "0")}:00`;
-        return {
-            time: timeLabel,
-            temp: Math.round(forecast.hourly.temperature_2m[closestIndex]),
-            assetId: forecast.hourly.forecastIcon[closestIndex] ?? "",
-            description: `${String(hour).padStart(2, "0")}:00 forecast`,
-        };
-    });
-}
-
 function buildCityCard({
     reading,
     forecastRecord,
@@ -83,7 +42,7 @@ function buildCityCard({
         currentTemp: Math.round(reading.temperature),
         windBeaufort: reading.windBeaufort,
         rainMm: reading.rainMm ?? 0,
-        forecast: pickForecastSlots(forecastRecord?.full_forecast),
+        forecast: buildForecastSlots(forecastRecord?.full_forecast, new Date()),
         href: `/${lng}/station/${reading.stationId}/${reading.urlSegment}`,
         environmentalConditions,
     };
