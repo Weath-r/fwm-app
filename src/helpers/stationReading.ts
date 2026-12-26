@@ -1,4 +1,4 @@
-import type { StationReading, WeatherDataResponse, WeatherStation } from "@/types";
+import type { StationReading, WeatherDataResponse } from "@/types";
 import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 import { kmhToBeaufort } from "@/utils/weatherConvertUnits";
 
@@ -13,10 +13,13 @@ const translatedName = (
 
 const roundToOneDecimal = (value: number): number => Math.round(value * 10) / 10;
 
-export const localiseStation = (station: WeatherStation, lng: string): WeatherStation => ({
+export const localiseStation = <Station extends WeatherDataResponse["weather_station_id"]>(
+    station: Station,
+    lng: string
+): Station => ({
     ...station,
     name: translatedName(station.translations, lng, station.name),
-    prefecture_id: station.prefecture_id && {
+    prefecture_id: {
         ...station.prefecture_id,
         label: translatedName(station.prefecture_id.translations, lng, station.prefecture_id.label),
     },
@@ -40,12 +43,9 @@ export const toStationReading = (record: WeatherDataResponse, lng: string): Stat
         temperatureChange: record.temp_difference,
         humidity: record.humidity,
         pressure: record.barometer,
-        rainMm:
-            typeof record.percipitation === "number"
-                ? roundToOneDecimal(record.percipitation)
-                : null,
+        rainMm: record.percipitation === null ? null : roundToOneDecimal(record.percipitation),
         windSpeedKmh: record.windspd,
-        windBeaufort: kmhToBeaufort(record.windspd),
+        windBeaufort: record.windspd === null ? null : kmhToBeaufort(record.windspd),
         windDirection: record.winddir,
         conditionText: record.weather_condition ?? "",
         conditionIcon: record.weather_condition_icon ?? "",

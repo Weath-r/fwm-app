@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { jsonColumn } from "@/schemas/directusFields";
 
 const optionalNumber = z.preprocess((value) => {
     if (value === null || value === undefined || value === "") {
@@ -28,13 +29,17 @@ export const FthiotidaForecastEntrySchema = z.looseObject({
 
 export const FthiotidaForecastRecordSchema = z.object({
     id: z.number(),
-    forecast: z.object({
-        dates: z.looseObject({
-            forecast_date: z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/),
-        }),
-        data: z.record(z.string(), z.unknown()),
-    }),
+    forecast: jsonColumn(
+        z.object({
+            dates: z.looseObject({
+                forecast_date: z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/),
+            }),
+            data: z.record(z.string(), z.unknown()),
+        })
+    ),
 });
+
+export type FthiotidaForecastRecord = z.infer<typeof FthiotidaForecastRecordSchema>;
 
 export type FthiotidaForecastEntry = z.infer<typeof FthiotidaForecastEntrySchema>;
 
@@ -42,19 +47,19 @@ const nullableNumbers = z.array(z.number().nullable());
 
 export const StationDailyForecastSchema = z.object({
     station_id: z.number(),
-    full_forecast: z.looseObject({
-        daily: z.looseObject({
-            time: z.array(z.string()),
-            temperature_2m_max: nullableNumbers,
-            temperature_2m_min: nullableNumbers,
-            forecastIcon: z.array(z.string().nullable()),
-            wind_speed_10m_max: nullableNumbers,
-            wind_direction_10m_dominant: nullableNumbers,
-            precipitation_probability_max: nullableNumbers.optional(),
-        }),
-    }),
+    full_forecast: jsonColumn(
+        z.object({
+            daily: z.object({
+                time: z.array(z.string()),
+                temperature_2m_max: nullableNumbers,
+                temperature_2m_min: nullableNumbers,
+                forecastIcon: z.array(z.string().nullable()),
+                wind_speed_10m_max: nullableNumbers,
+                wind_direction_10m_dominant: nullableNumbers,
+                precipitation_probability_max: nullableNumbers.optional(),
+            }),
+        })
+    ),
 });
-
-export const StationDailyForecastsSchema = z.array(StationDailyForecastSchema);
 
 export type StationDailyForecast = z.infer<typeof StationDailyForecastSchema>;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { DataService } from "@/services/DataService";
+import { fetchFthiotidaForecasts } from "@/services/forecasts";
 import { FthiotidaForecast, FthiotidaForecastDates } from "@/types";
 import dayjs from "@/utils/dateTimeUtils";
 import { dateValueOf, isTheSame } from "@/utils/dateManipulation";
@@ -11,7 +11,6 @@ import LoadingForecastData from "./components/LoadingForecastData";
 import FthiotidaForecastsSection from "./components/FthiotidaForecastsSection";
 
 export default function FthiotidaForecastPage() {
-    const dataService = new DataService();
     const [forecasts, setForecasts] = useState<FthiotidaForecast[]>([]);
     const [forecastDates, setForecastDates] = useState<FthiotidaForecastDates[]>([]);
 
@@ -19,9 +18,9 @@ export default function FthiotidaForecastPage() {
     const selectedLanguage = i18n.language;
 
     const getFthiotidaForecasts = async () => {
-        await dataService
-            .fetchFthiotidaForecasts()
-            .then((response) => {
+        await fetchFthiotidaForecasts()
+            .then((records) => {
+                const response = records as unknown as FthiotidaForecast[];
                 const forecastDates: FthiotidaForecastDates[] = [];
                 response.forEach((forecast: FthiotidaForecast) => {
                     const { dates } = forecast.forecast;

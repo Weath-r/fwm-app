@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable react/no-unknown-property */
+import { NO_VALUE } from "@/constants/display";
 import { ImageResponse } from "next/og";
 import { Measurements } from "@/types";
 import { assetUrl } from "@/helpers/assetsHandling";
@@ -9,9 +10,9 @@ type CurrentWeatherShareableCardProps = {
     stationName: string;
     weatherDescription: string;
     temperature: number;
-    humidity: number;
-    precipitation: number;
-    windSpeed: number;
+    humidity: number | null;
+    precipitation: number | null;
+    windSpeed: number | null;
     weatherIcon: string;
 };
 export async function CurrentWeatherShareableCard(props: CurrentWeatherShareableCardProps) {
@@ -58,15 +59,15 @@ export async function CurrentWeatherShareableCard(props: CurrentWeatherShareable
                         </h2>
                         <h4 tw="text-3xl mt-4 flex ml-auto">
                             <span tw="">
-                                {windSpeed}
+                                {windSpeed ?? NO_VALUE}
                                 {Measurements.SPEED}
                             </span>
                             <span tw="ml-2 border-l-2 border-white pl-2">
-                                {humidity}
+                                {humidity ?? NO_VALUE}
                                 {Measurements.PERCENTAGE}
                             </span>
                             <span tw="ml-2 border-l-2 border-white pl-2">
-                                {precipitation}
+                                {precipitation ?? NO_VALUE}
                                 {Measurements.MILLIMETER}
                             </span>
                         </h4>

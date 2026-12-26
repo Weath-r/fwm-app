@@ -18,6 +18,7 @@ const createStation = (overrides: Partial<WeatherStation> = {}): WeatherStation 
     municipality_id: 1,
     header_bg: "header-image",
     cluster: 3,
+    location: { type: "Point", coordinates: [22.4, 38.9] },
     ...overrides,
 });
 
@@ -93,6 +94,13 @@ describe("toStationReading", () => {
         expect(reading.rainMm).toBeNull();
         expect(reading.temperatureChange).toBeUndefined();
         expect(toStationReading(createRecord({ percipitation: 0 }), "en").rainMm).toBe(0);
+    });
+
+    it("keeps a missing wind speed distinct from calm", () => {
+        expect(toStationReading(createRecord({ windspd: null }), "en")).toMatchObject({
+            windSpeedKmh: null,
+            windBeaufort: null,
+        });
     });
 
     it("does not mutate the raw record", () => {

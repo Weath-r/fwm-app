@@ -1,6 +1,6 @@
 import { useAppStore } from "@/hooks/useAppStore";
 import { useShallow } from "zustand/shallow";
-import { DataService } from "@/services/DataService";
+import { fetchLatestReadings } from "@/services/readings";
 import { StationReading, WeatherDataResponse } from "@/types";
 import { toStationReading } from "@/helpers/stationReading";
 import { useMemo, useState, useEffect } from "react";
@@ -34,7 +34,6 @@ const getStationsTable = (
 };
 
 export default function StationsPage() {
-    const dataService = new DataService();
     const [latestRecords, setLatestRecords] = useState<WeatherDataResponse[]>([]);
     const { favouriteStations, isStationFavourite, handleFavouriteStationButton } = useAppStore(
         useShallow((state) => ({
@@ -48,8 +47,7 @@ export default function StationsPage() {
     const selectedLanguage = i18n.language;
 
     const getWeatherData = async () => {
-        await dataService
-            .fetchWeatherStationsWithData()
+        await fetchLatestReadings()
             .then((response) => {
                 setLatestRecords(response);
             })

@@ -1,4 +1,5 @@
 import dayjs, { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
+import { warningDescription } from "@/helpers/warnings/activeWarnings";
 import { WeatherWarnings } from "@/types";
 
 const PRIORITY_REGION = "sterea";
@@ -185,7 +186,7 @@ function toItem(draft: ItemDraft, nowMs: number, language: string): HomepageWarn
         isActive: regionWindows.some((regionWindow) => regionWindow.isActive),
         window: sharesWindow ? regionWindows[0] : null,
         regionWindows,
-        excerpt: extractExcerpt(warning[`description_${language}`] ?? warning.description_el),
+        excerpt: extractExcerpt(warningDescription(warning, language)),
     };
 }
 

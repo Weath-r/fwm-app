@@ -27,7 +27,7 @@ export default async function Image({ params }: Props) {
         weatherDescription: reading.conditionText,
         temperature: reading.temperature,
         humidity: reading.humidity,
-        precipitation: reading.rainMm ?? 0,
+        precipitation: reading.rainMm,
         windSpeed: reading.windSpeedKmh,
         weatherIcon: reading.conditionIcon,
     });

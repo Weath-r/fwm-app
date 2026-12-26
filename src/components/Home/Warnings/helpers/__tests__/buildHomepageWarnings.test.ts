@@ -30,14 +30,12 @@ function makeWarning(
 ): WeatherWarnings {
     return {
         id,
-        date_created: created as unknown as Date,
+        date_created: created,
         meteoalarm_warning_id: `meteoalarm-${id}`,
-        start_date: start as unknown as Date,
-        end_date: end as unknown as Date,
+        start_date: start,
+        end_date: end,
         description_en: description,
         description_el: description,
-        instruction_en: "",
-        instruction_el: "",
         warning_location_id: REGIONS[region],
         level_id: LEVELS[level],
         hazard_id: HAZARDS[hazard],

@@ -1,5 +1,4 @@
-import { z } from "zod";
-import { WeatherStationSchema } from "@/schemas/WeatherStations";
+import type { Station, StationResponse } from "@/types";
 import configuration from "@/app/appConfig";
 /**
  * Canonical production origin. Kept in sync with `metadataBase`, sitemap.ts and robots.ts.
@@ -8,8 +7,6 @@ export const SITE_URL = configuration.metadata.site_url;
 export const SITE_NAME = configuration.metadata.site_name;
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
-
-type WeatherStation = z.infer<typeof WeatherStationSchema>;
 
 type SchemaObject = Record<string, unknown>;
 
@@ -102,7 +99,7 @@ export function buildSiteGraph(
  * Station coordinates are stored in GeoJSON order: [longitude, latitude].
  */
 export function buildStationPlaceSchema(params: {
-    station: Pick<WeatherStation, "location" | "elevation">;
+    station: Pick<Station, "location"> & Pick<StationResponse, "elevation">;
     stationName: string;
     pagePath: string;
     lng: string;
@@ -120,7 +117,7 @@ export function buildStationPlaceSchema(params: {
             "@type": "GeoCoordinates",
             latitude,
             longitude,
-            elevation: station.elevation,
+            ...(station.elevation !== null && { elevation: station.elevation }),
         },
         isPartOf: { "@id": WEBSITE_ID },
     };

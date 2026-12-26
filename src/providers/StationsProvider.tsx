@@ -1,7 +1,8 @@
 "use client";
-import { DataService } from "@/services/DataService";
+import { fetchStations } from "@/services/stations";
+import { fetchUnexpiredWarnings } from "@/services/warnings";
 import { useConfigurationStore } from "@/stores/configurationStore";
-import { GroupedWarnings, Station, StationResponse, WeatherWarnings } from "@/types";
+import { GroupedWarnings, Station, WeatherWarnings } from "@/types";
 import { groupActiveWarningsByRegion } from "@/helpers/warnings/activeWarnings";
 import { buildStation } from "@/utils/weatherDataFormatUtils";
 import { useParams } from "next/navigation";
@@ -29,7 +30,6 @@ type StationsProviderProps = {
 };
 
 export const StationsProvider = ({ children }: StationsProviderProps) => {
-    const dataService = new DataService();
     const [stations, setStations] = useState<Station[]>([]);
     const [unexpiredWarnings, setUnexpiredWarnings] = useState<WeatherWarnings[]>([]);
     const { featureFlags } = useConfigurationStore();
@@ -40,13 +40,10 @@ export const StationsProvider = ({ children }: StationsProviderProps) => {
         : (params.lng ?? configuration.defaultLocale);
 
     const fetchStationsData = async () => {
-        await dataService
-            .fetchWeatherStations()
+        await fetchStations()
             .then((response) => {
                 const exportedStations = response
-                    .map((elem: StationResponse) => {
-                        return buildStation(elem);
-                    })
+                    .flatMap((station) => buildStation(station) ?? [])
                     .map((station) => {
                         if (currentLanguage && station.translations) {
                             const translation = station.translations.find(
@@ -68,8 +65,7 @@ export const StationsProvider = ({ children }: StationsProviderProps) => {
     };
 
     const fetchWarnings = async () => {
-        await dataService
-            .fetchUnexpiredWarnings()
+        await fetchUnexpiredWarnings()
             .then(setUnexpiredWarnings)
             .catch((error) => {
                 // TO-DO handle error properly

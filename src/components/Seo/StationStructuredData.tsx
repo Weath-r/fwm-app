@@ -38,8 +38,14 @@ export default async function StationStructuredData({
     try {
         const stations = await getWeatherStations();
         const station = stations.find((entry) => entry.id === stationId);
-        if (station) {
-            placeSchema = buildStationPlaceSchema({ station, stationName, pagePath, lng });
+        if (station?.location) {
+            const { location, elevation } = station;
+            placeSchema = buildStationPlaceSchema({
+                station: { location, elevation },
+                stationName,
+                pagePath,
+                lng,
+            });
         }
     } catch (error) {
         console.error("Failed to build station Place schema:", error);

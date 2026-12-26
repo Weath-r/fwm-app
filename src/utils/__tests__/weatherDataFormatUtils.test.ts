@@ -33,98 +33,38 @@ describe("weatherDataFormatUtils", () => {
     });
 
     describe("buildStation", () => {
-        it("should transform StationResponse to expected format", () => {
-            const input: StationResponse = {
-                id: 1,
-                name: "Test Station",
-                location: "Test Location",
-                elevation: 100,
-                accuweather_location: {
-                    current_weather_description: "Sunny",
-                    weather_condition_icon: {
-                        asset: "sunny.png",
-                    },
-                },
-                translations: [
-                    {
-                        languages_code: "en",
-                        name: "Test Station",
-                    },
-                    {
-                        languages_code: "el",
-                        name: "Σταθμός Δοκιμής",
-                    },
-                ],
-            } as unknown as StationResponse;
+        const station: StationResponse = {
+            id: 1,
+            name: "Lamia",
+            location: { type: "Point", coordinates: [22.4, 38.9] },
+            elevation: 50,
+            translations: [{ languages_code: "el", name: "Λαμία" }],
+            accuweather_location: {
+                current_weather_description: "Sunny",
+                weather_condition_icon: { asset: "sunny-asset" },
+            },
+        };
 
-            const result = buildStation(input);
-
-            expect(result).toEqual({
+        it("should keep what the map shows", () => {
+            expect(buildStation(station)).toEqual({
                 id: 1,
-                name: "Test Station",
-                location: "Test Location",
+                name: "Lamia",
+                location: station.location,
                 currentWeatherDescription: "Sunny",
-                currentWeatherConditionIcon: "sunny.png",
-                elevation: 100,
-                translations: expect.arrayContaining([
-                    {
-                        languages_code: "en",
-                        name: "Test Station",
-                    },
-                    {
-                        languages_code: "el",
-                        name: "Σταθμός Δοκιμής",
-                    },
-                ]),
+                currentWeatherConditionIcon: "sunny-asset",
+                translations: station.translations,
             });
         });
 
-        it("should handle station with no elevation", () => {
-            const input: StationResponse = {
-                id: 2,
-                name: "Sea Level Station",
-                location: "Beach",
-                elevation: 0,
-                accuweather_location: {
-                    current_weather_description: "Cloudy",
-                    weather_condition_icon: {
-                        asset: "cloudy.png",
-                    },
-                },
-                translations: [],
-            } as unknown as StationResponse;
-
-            const result = buildStation(input);
-
-            expect(result.elevation).toBe(0);
-            expect(result.id).toBe(2);
+        it("should keep a station without a weather condition", () => {
+            expect(buildStation({ ...station, accuweather_location: null })).toMatchObject({
+                currentWeatherDescription: "",
+                currentWeatherConditionIcon: "",
+            });
         });
 
-        it("should preserve translations array", () => {
-            const translations = [
-                { languages_code: "en", name: "English Name" },
-                { languages_code: "fr", name: "French Name" },
-                { languages_code: "de", name: "German Name" },
-            ];
-
-            const input: StationResponse = {
-                id: 3,
-                name: "Multi-lang Station",
-                location: "Multi Location",
-                elevation: 500,
-                accuweather_location: {
-                    current_weather_description: "Rainy",
-                    weather_condition_icon: {
-                        asset: "rainy.png",
-                    },
-                },
-                translations,
-            } as unknown as StationResponse;
-
-            const result = buildStation(input);
-
-            expect(result.translations).toEqual(translations);
-            expect(result.translations.length).toBe(3);
+        it("should leave out a station without a location", () => {
+            expect(buildStation({ ...station, location: null })).toBeNull();
         });
     });
 });

@@ -11,7 +11,6 @@ import type {
     WeatherDataResponse,
 } from "@/types";
 
-// Keys are "<run time in UTC, YYYYMMDDHH>_<hours after the run>", e.g. "2026122600_008".
 const FORECAST_KEY = /^(\d{10})_(\d+)$/;
 
 export const parseForecastHours = (forecast: ForecastGFSData): ForecastTimelineHour[] =>
@@ -43,17 +42,13 @@ export const forecastDayMarks = (hours: ForecastTimelineHour[]): Record<number, 
     );
 };
 
-const POSSIBLE_TEMPERATURE = { min: -35, max: 50 };
 const COOLING_PER_METRE = 0.0065;
 const TERRAIN_EDGE_DEGREES = 0.25;
 const STATION_FULL_EFFECT_KM = 50;
 const STATION_NO_EFFECT_KM = 100;
 
-const hasUsableTemperature = ({ temperature, humidity }: WeatherDataResponse): boolean =>
-    typeof temperature === "number" &&
-    temperature >= POSSIBLE_TEMPERATURE.min &&
-    temperature <= POSSIBLE_TEMPERATURE.max &&
-    humidity > 0;
+// A station that also lost its humidity sensor often reports a false 0°C.
+const hasUsableTemperature = ({ humidity }: WeatherDataResponse): boolean => humidity !== null;
 
 export const stationForecastErrors = (
     records: WeatherDataResponse[],

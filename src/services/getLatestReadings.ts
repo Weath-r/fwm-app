@@ -1,7 +1,4 @@
 import { cache } from "react";
-import { DataService } from "@/services/DataService";
-import type { WeatherDataResponse } from "@/types";
+import { fetchLatestReadings } from "@/services/readings";
 
-export const getLatestReadings = cache(
-    (): Promise<WeatherDataResponse[]> => new DataService().fetchWeatherStationsWithData()
-);
+export const getLatestReadings = cache(fetchLatestReadings);

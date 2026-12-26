@@ -10,7 +10,7 @@ A Next.js weather forecasting and monitoring application with interactive maps, 
 - **Maps:** Leaflet + react-leaflet, MapLibre GL + react-map-gl
 - **Charts:** Highcharts, D3.js (spatial interpolation), Anime.js
 - **State:** Zustand stores, React Context providers
-- **HTTP:** native `fetch` through `DataService` (single chokepoint); Zod validation at the API boundary; optional Next.js Data Cache options per call
+- **HTTP:** native `fetch` through `services/directus.ts` (single chokepoint); Zod validation of every row; optional Next.js Data Cache options per call
 - **i18n:** i18next + react-i18next (en, el)
 - **Analytics:** Umami, self-hosted and cookieless (`src/components/Analytics/UmamiScript.tsx`; script and collect endpoint served from `/u/` by nginx-proxy)
 - **Package Manager:** pnpm (enforced via `only-allow` — do not use npm or yarn)
@@ -159,9 +159,11 @@ src/
 │   └── forecastLayerStore.ts
 ├── hooks/
 │   ├── useAppStore.ts                      # Favourites (persisted to localStorage)
-│   ├── useDialog.ts / useFetchAssetsFromFolder.ts / useAnimeIcon.ts / useRedirectToHomeOnBack.ts
+│   ├── useDialog.ts / useAnimeIcon.ts / useRedirectToHomeOnBack.ts
 ├── services/
-│   ├── DataService.ts                      # Single API client: fetch → Zod parse → typed result
+│   ├── directus.ts                         # fetchItems: fields from the Zod schema, all rows by default, bad rows skipped
+│   ├── readings.ts / stations.ts / warnings.ts / forecasts.ts   # Uncached requests, one file per topic; usable in client components
+│   ├── getBlogData.ts                      # Cached blog posts and categories
 │   ├── cacheTags.ts                        # Central registry of Next.js Data Cache tags
 │   ├── getWeatherStations.ts               # Cached server getters: fetch + revalidate window + tag
 │   ├── getConfiguration.ts                 # Feature flags, shared across requests
@@ -171,15 +173,14 @@ src/
 │   ├── getEnvironmentalData.ts             # Per-cluster AQI/UV, 15min TTL (no tag)
 │   ├── getTerrainHeights.ts                # Real and GFS model heights of Central Greece (public/assets/weather-map/heights.bin)
 │   ├── getClimatologyData.ts / getWeatherHazards.ts / getWarningLevels.ts
-├── schemas/                                # Zod schemas for all API responses
-│   ├── index.ts
-│   ├── WeatherData.ts / WeatherStations.ts / ClimatologyData.ts
-│   ├── HistoricalDataSchema.ts / ConfigurationSchemas.ts
-│   ├── WeatherWarnings.ts / EnvironmentalData.ts / AssetsDirectus.ts
+├── schemas/                                # Zod schemas: one per Directus row, holding only the fields the app uses
+│   ├── directusFields.ts                   # directusFieldsFromSchema / jsonColumn: Directus fields derived from a schema
+│   ├── Readings.ts / Stations.ts / Warnings.ts / Forecasts.ts / FthiotidaForecasts.ts
+│   └── Blog.ts / ConfigurationSchemas.ts / ContactMessage.ts / translations.ts
 ├── types/                                  # TypeScript types and enums
 │   ├── index.ts, general.ts, weatherData.ts, weatherForecast.ts, stations.ts, stationReading.ts, stationConditions.ts, stationForecast.ts,
 │   ├── stationPage.ts, measurements.ts, gisTypes.ts, mapSettings.ts,
-│   ├── climateWeatherData.ts, FthiotidaForecasts.ts, warnings.ts, assets.ts,
+│   ├── climateWeatherData.ts, FthiotidaForecasts.ts, warnings.ts,
 │   ├── loading_messages.ts, leaflet.velocity.d.ts
 │   └── enums/                              # stationTypesEnum, graphEnums,
 │                                           # environmentalCategories, shareableCards
@@ -244,8 +245,9 @@ src/
 ### Architecture Rules
 
 - Server components by default; use `"use client"` only when needed
-- All API calls go through `DataService` — no raw fetch/HTTP calls in components
-- **Server data layer:** reads that benefit from caching go through `src/services/get*.ts` getters, which pass Next.js Data Cache options (`revalidate` + tag) into `DataService`. Tags are registered centrally in `services/cacheTags.ts`; `/api/revalidate?tag=…` (Bearer-secret-gated, called by Directus Flows) invalidates on demand. Calls without cache options are uncached
+- All Directus calls go through `services/directus.ts` — no raw fetch/HTTP calls in components
+- **New Directus requests:** write the row schema with only the fields you use and infer its type from it (`z.infer`, exported from `src/types/`). Then call `fetchItems(collection, schema, { filter, sort, limit, next })` in the `services/` file for its topic (e.g. `services/readings.ts`). Never list `fields` by hand; mark JSON columns with `jsonColumn`. A bad row is skipped and logged; if every row is bad it throws. Show missing measurements as `NO_VALUE` (`constants/display.ts`)
+- **Server data layer:** reads that benefit from caching go through `src/services/get*.ts` getters, which pass Next.js Data Cache options (`revalidate` + tag) to `fetchItems`. Tags are registered centrally in `services/cacheTags.ts`; `/api/revalidate?tag=…` (Bearer-secret-gated, called by Directus Flows) invalidates on demand. Calls without cache options are uncached
 - **Cache invalidation rule of thumb:** tag what's written in discrete batches (forecasts, config, stations metadata), TTL what changes on a rolling cadence (`getLatestReadings` 60s, `getEnvironmentalData` 15min), never tag what's written continuously (`weather_data` inserts). Homepage sections and server page loaders consume the shared `getLatestReadings` snapshot instead of querying `weather_data` per station; `/stations` (client) still fetches directly
 - **Homepage section pattern:** each section is a server component that fetches (`*Section.tsx`), renders through a presentational client component (`*SectionView.tsx`), and streams behind `Suspense` with a `*Skeleton.tsx` fallback
 - Server-side page data loaders (`getStationConditions`, `fetchStationPageData`) are wrapped in React `cache()` for per-request dedupe
@@ -288,7 +290,7 @@ TURNSTILE_SECRET_KEY=
 
 ## Key Patterns
 
-- **API boundary:** `DataService` → native `fetch` → Zod parse → typed result or `DataServiceError`; Directus REST is the only backend (`items/*` collections, `files`, `assets`)
+- **API boundary:** `fetchItems` → native `fetch` → Zod parse per row → typed result or `DirectusError`; Directus REST is the only backend (`items/*` collections, `files`, `assets`)
 - **Routing:** `src/app/[lng]/` — every page is under a language segment; `src/proxy.ts` handles language detection/redirects and 308-redirects station URLs to their canonical name segment (English translation, via `stationUrlName`; build every station link with it or `StationLink` + `canonicalStationName`). Exceptions with their own root layout, excluded from the proxy matcher: `blog/` and `embed/`
 - **Map layers:** Leaflet for standard tiles + velocity (wind), MapLibre for vector tiles; temperature/wind layers render forecast JSON assets (canvas + leaflet-velocity). The temperature layer adds the height effect (`getTerrainHeights`) and kriged station errors, see `docs/GLOSSARY.md`; without readings or heights it falls back to the plain forecast, station markers show metadata from `StationsProvider`
 - **SEO:** JSON-LD via `components/Seo/`, per-page `opengraph-image.tsx`, share cards via `/api/[lng]/share-card`

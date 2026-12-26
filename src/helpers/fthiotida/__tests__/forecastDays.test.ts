@@ -1,19 +1,11 @@
 import { parseForecastRecords, selectForecastDays } from "../forecastDays";
 
-const record = (id: number, forecastDate: string | null, data: Record<string, unknown> = {}) => ({
+const record = (id: number, forecastDate: string, data: Record<string, unknown> = {}) => ({
     id,
     forecast: { dates: { forecast_date: forecastDate }, data },
 });
 
 describe("parseForecastRecords", () => {
-    beforeEach(() => {
-        jest.spyOn(console, "warn").mockImplementation(() => {});
-    });
-
-    afterEach(() => {
-        jest.restoreAllMocks();
-    });
-
     it("keeps the newest record per forecast date, newest date first", () => {
         const days = parseForecastRecords([
             record(10, "25/11/2026"),
@@ -27,12 +19,9 @@ describe("parseForecastRecords", () => {
         ]);
     });
 
-    it("drops records without a valid forecast date", () => {
+    it("drops records whose date does not exist", () => {
         const days = parseForecastRecords([
-            record(1, null),
-            record(2, "2026-11-26"),
             record(3, "31/02/2026"),
-            { id: 4 },
             record(5, "26/11/2026"),
         ]);
 

@@ -142,7 +142,7 @@
     REST</strong>. Weather data is only written upstream (crawlers, GRIB processing). The app's one
     write is the footer contact form: <code>/api/contact</code> verifies a Cloudflare Turnstile token
     and creates an <code>items/messages</code> record. For reads, both the Next.js server and
-    the browser call Directus directly through the same <code>DataService</code>
+    the browser call Directus directly through the same <code>services/directus.ts</code>
     (fetch → Zod parse → typed result).</p>
 
     <h2>1 · System context</h2>
@@ -175,7 +175,7 @@
             <td>time-based only</td>
         </tr>
         <tr>
-            <td>Everything else through <code>DataService</code>, incl. <strong>per-station weather_data reads</strong> and history</td>
+            <td>Everything else through <code>services/{readings,stations,warnings,forecasts}.ts</code>, incl. <strong>per-station weather_data reads</strong> and history</td>
             <td><strong>uncached</strong> — hits Directus on every render / mount</td>
             <td>n/a</td>
         </tr>
@@ -217,7 +217,7 @@
         <li><strong>/stations still fetches the last-1h scan client-side</strong> on every mount, uncached — the browser cannot read the server Data Cache; the shared client store arrives with the realtime work.</li>
         <li><strong>StationsProvider mounted in the weather-map layout</strong> — metadata and warnings re-fetched on each visit to the map.</li>
         <li><strong>Staleness:</strong> map / list viewers see data frozen at mount time while crawlers keep writing.</li>
-        <li><code>DataService</code> instantiated per component — a smell showing there is no shared client data layer.</li>
+        <li><strong>No shared data layer on the client</strong> — each component fetches for itself, so the map page requests the last-hour readings twice.</li>
         <li><strong>/fthiotida-forecast reads fthiotida_forecasts unvalidated and uncached:</strong> the route fetches client-side on mount and casts the payload. The homepage section already reads it through a tolerant schema and the tagged cached getter <code>getFthiotidaForecasts</code>; the route moves onto that layer when it is revamped after the section ships.</li>
     </ol>
 </section>
@@ -2914,7 +2914,7 @@ const DIAGRAMS = {
         revalidate["/api/revalidate?tag=…<br/>secret-gated on-demand invalidation<br/>tags registry: services/cacheTags.ts"]
         revalidate --> getters
     end
-    ds["DataService — src/services/DataService.ts<br/>single transport chokepoint:<br/>fetch → Zod parse → typed result | DataServiceError"]
+    ds["fetchItems — src/services/directus.ts<br/>single transport chokepoint:<br/>fetch → Zod parse per row → typed rows | DirectusError"]
     directus["Directus REST<br/>items/weather_stations · items/weather_data<br/>items/weather_data_aggregated_monthly · items/historical_climatological_data<br/>items/weather_warnings · items/hazard_types · items/warning_levels<br/>items/weather_forecasts · items/fthiotida_forecasts<br/>items/frost_data · items/environmental_data · files · assets<br/>items/messages (create only)"]
     routes --> state
     routes --> serverData

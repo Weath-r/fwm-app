@@ -1,5 +1,6 @@
 import { cache } from "react";
-import { DataService } from "@/services/DataService";
+import { fetchMonthReadings } from "@/services/readings";
+import { fetchMonthlyHistory } from "@/services/stations";
 import { getClimatologyData } from "@/services/getClimatologyData";
 import { getStationConditions } from "@/services/getStationConditions";
 import { withFallback } from "@/helpers/general/withFallback";
@@ -9,23 +10,11 @@ export const fetchStationPageData = async (
     lng: string,
     stationId: number
 ): Promise<StationPageData | null> => {
-    const dataService = new DataService();
-
     const [conditions, monthReadings, historicalData] = await Promise.all([
         getStationConditions(lng, stationId, true),
+        withFallback(fetchMonthReadings(stationId), [], `Month readings for station ${stationId}`),
         withFallback(
-            dataService.fetchWeatherDataByStationPaginated({
-                station_id: stationId,
-                start_date: "$NOW(-1 month)",
-                end_date: "$NOW",
-                page: 1,
-                limit: -1,
-            }),
-            [],
-            `Month readings for station ${stationId}`
-        ),
-        withFallback(
-            dataService.fetchStationHistoricalData(stationId),
+            fetchMonthlyHistory(stationId),
             [],
             `Historical data for station ${stationId}`
         ),
@@ -35,11 +24,15 @@ export const fetchStationPageData = async (
         return null;
     }
 
-    const climateData = await withFallback(
-        getClimatologyData(conditions.station.climatology_location_id),
-        [],
-        `Climatology for station ${stationId}`
-    );
+    const { climatology_location_id: climatologyLocationId } = conditions.station;
+    const climateData =
+        climatologyLocationId === null
+            ? []
+            : await withFallback(
+                  getClimatologyData(climatologyLocationId),
+                  [],
+                  `Climatology for station ${stationId}`
+              );
 
     return { conditions, monthReadings, historicalData, climateData };
 };

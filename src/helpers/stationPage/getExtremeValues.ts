@@ -1,14 +1,11 @@
-import { WeatherDataResponse } from "@/types";
+import { MonthReading } from "@/types";
 import { isWithinPastNDays, dateValueOf } from "@/utils/dateManipulation";
 import dayjs from "@/utils/dateTimeUtils";
 
 type filterWeatherDataLastNDaysParams = {
-    weatherData: WeatherDataResponse[];
+    weatherData: MonthReading[];
     numberOfDays: number;
-    variable?: Exclude<
-        keyof WeatherDataResponse,
-        "weather_condition" | "date_created" | "weather_station_id" | "weather_condition_icon"
-    >;
+    variable?: Exclude<keyof MonthReading, "date_created">;
 };
 
 export const filterWeatherDataLastNDays = ({
@@ -35,9 +32,7 @@ export const extremeValuesLastNDaysPerVariable = ({
         return null;
     }
 
-    const values = filteredData
-        .map((data) => Number((data as any)[variable]))
-        .filter((value) => !isNaN(value));
+    const values = filteredData.map((data) => data[variable]).filter((value) => value !== null);
 
     if (values.length === 0) {
         return null;
@@ -73,7 +68,7 @@ export const calculateRainyDays = ({
                 precipitation: data.percipitation,
             };
         })
-        .filter((value) => value.precipitation > 0);
+        .filter((value) => (value.precipitation ?? 0) > 0);
 
     if (values.length === 0) {
         return null;

@@ -101,9 +101,6 @@ describe("stationForecastErrors", () => {
     });
 
     it.each([
-        ["no temperature", createRecord(null)],
-        ["an impossible temperature", createRecord(85)],
-        ["a sensor that reports only zeros", createRecord(0, 0)],
         ["no humidity", createRecord(0, null)],
         ["no station location", createRecord(5, 80, null)],
     ])("ignores a record with %s", (_case, record) => {

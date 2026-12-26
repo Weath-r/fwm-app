@@ -20,6 +20,3 @@ export const BlogPostSchema = z.object({
     author_name: z.string(),
     category: BlogCategorySchema,
 });
-
-export const BlogCategoriesResponsesSchema = z.array(BlogCategorySchema);
-export const BlogPostsResponsesSchema = z.array(BlogPostSchema);

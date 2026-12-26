@@ -2,7 +2,7 @@ import type { ClimateWeatherData } from "./climateWeatherData";
 import type { StationReading } from "./stationReading";
 import type {
     StationEnvironmentalConditions,
-    WeatherDataResponse,
+    MonthReading,
     WeatherHistoricalData,
     WeatherStation,
 } from "./weatherData";
@@ -18,7 +18,7 @@ export type StationConditions = {
 
 export type StationPageData = {
     conditions: StationConditions;
-    monthReadings: WeatherDataResponse[];
+    monthReadings: MonthReading[];
     historicalData: WeatherHistoricalData[];
     climateData: ClimateWeatherData[];
 };

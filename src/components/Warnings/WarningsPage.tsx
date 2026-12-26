@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { DataService } from "@/services/DataService";
+import { fetchWarningsPage } from "@/services/warnings";
 import { useT } from "@/i18n/client";
 import { WeatherWarnings } from "@/types";
 import WarningsTableData from "./components/WarningsTableData";
@@ -7,7 +7,6 @@ import { ArrowRightIcon, ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { localiseWarning } from "@/helpers/warnings/activeWarnings";
 
 export default function StationsPage() {
-    const dataService = new DataService();
     const [untranslatedWarnings, setUntranslatedWarnings] = useState<WeatherWarnings[]>([]);
     const [activePage, setActivePage] = useState<number>(1);
     const [totalPages, setTotalPages] = useState<number>(0);
@@ -16,8 +15,7 @@ export default function StationsPage() {
     const selectedLanguage = i18n.language;
 
     const getWarningsData = async () => {
-        await dataService
-            .fetchAllWeatherWarnings(activePage)
+        await fetchWarningsPage(activePage)
             .then((response) => {
                 setTotalPages(response.totalPages);
 

@@ -9,7 +9,7 @@ import { GraphVariables, GraphVariablesSuffixes } from "@/types";
 import { useT } from "@/i18n/client";
 
 type WindGraphDateTimeProps = {
-    graphData: number[][];
+    graphData: (number | null)[][];
 };
 
 if (typeof Highcharts === "object") {

@@ -1,6 +1,7 @@
 import BaseWeatherIcon from "@/components/BaseComponents/BaseWeatherIcon";
 import SvgInline from "@/components/Common/SvgInline";
 import { Measurements, SearchableStation, StationSearchResult } from "@/types";
+import { NO_VALUE } from "@/constants/display";
 import { kmhToBeaufort } from "@/utils/weatherConvertUnits";
 import { saveRecentSearch } from "@/utils/localStorage";
 import StationLink from "@/components/Common/StationLink";
@@ -62,7 +63,7 @@ export function SearchResults({ results, selectedLanguage }: SearchResultsProps)
                             <span className="flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold tabular-nums text-primary/70">
                                 <span
                                     className="size-5"
-                                    style={{ transform: `rotate(${item.windDirection}deg)` }}
+                                    style={{ transform: `rotate(${item.windDirection ?? 0}deg)` }}
                                 >
                                     <SvgInline
                                         path="/weather_icons/v2/wind.svg"
@@ -70,7 +71,8 @@ export function SearchResults({ results, selectedLanguage }: SearchResultsProps)
                                         className="fill-primary/70"
                                     />
                                 </span>
-                                {kmhToBeaufort(item.windSpeed)} {Measurements.BFT}
+                                {item.windSpeed === null ? NO_VALUE : kmhToBeaufort(item.windSpeed)}{" "}
+                                {Measurements.BFT}
                             </span>
                         </span>
                     </StationLink>

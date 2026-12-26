@@ -1,4 +1,5 @@
 import { Measurements, WeatherStation } from "@/types";
+import { NO_VALUE } from "@/constants/display";
 import { kmhToBeaufort } from "@/utils/weatherConvertUnits";
 import { useT } from "@/i18n/client";
 import { MapPinIcon, IdentificationIcon, MapIcon } from "@heroicons/react/24/solid";
@@ -10,8 +11,6 @@ type ExtremeValues = {
     minValue: number;
     meanValue: number;
 };
-
-const NO_VALUE = "–";
 
 type StationPageInformationProps = {
     extremeTemperatureValues: ExtremeValues | null;
@@ -43,20 +42,20 @@ export default function StationPageInformation({
                 </StationPageMapModal>
 
                 <a
-                    href={stationMetadata.website_url}
+                    href={stationMetadata.website_url ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1"
                 >
                     <IdentificationIcon className="size-4 fill-primary"></IdentificationIcon>
                     <StationTypeLabel
-                        stationTypeLabel={stationMetadata.station_type.value}
+                        stationTypeLabel={stationMetadata.station_type?.value ?? ""}
                     ></StationTypeLabel>
                 </a>
                 <div className="flex items-center gap-1">
                     <MapPinIcon className="size-4 fill-primary"></MapPinIcon>
                     <p>
-                        {stationMetadata.elevation} {Measurements.METER}
+                        {stationMetadata.elevation ?? NO_VALUE} {Measurements.METER}
                     </p>
                 </div>
             </div>

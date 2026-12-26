@@ -1,5 +1,3 @@
-import configuration from "@/app/appConfig";
-import { useAssetsFromFolder } from "@/hooks/useFetchAssetsFromFolder";
 import { timeOnlyUtil } from "@/utils/dateTimeUtils";
 import {
     currentForecastHour,
@@ -7,7 +5,7 @@ import {
     parseForecastHours,
 } from "@/helpers/weatherMapForecast";
 import type { ForecastTimelineHour } from "@/types";
-import { DataService } from "@/services/DataService";
+import { fetchGfsForecast } from "@/services/forecasts";
 import { useState, useEffect, useMemo } from "react";
 import CommonSlider from "@/components/Common/CommonSlider";
 import { useForecastLayerStore } from "@/stores/forecastLayerStore";
@@ -24,26 +22,22 @@ export default function ForecastLayer() {
     const [forecastHours, setForecastHours] = useState<ForecastTimelineHour[]>([]);
     const sliderMarks = useMemo(() => forecastDayMarks(forecastHours), [forecastHours]);
     const [sliderDefaultValue, setSliderDefaultValue] = useState<number>(0);
-    const folderId = configuration.forecastJsonFolder;
-    const assetsFolder = useAssetsFromFolder(folderId);
-    const dataService = new DataService();
 
     const LIMITS = {
         max: 48,
         step: 1,
     };
 
-    const fetchForecastAsset = async (fileId: string) => {
-        await dataService
-            .fetchAsset(fileId)
-            .then((response) => {
-                const hours = parseForecastHours(response.data);
+    const loadForecast = async () => {
+        await fetchGfsForecast()
+            .then((forecast) => {
+                const hours = parseForecastHours(forecast);
                 const currentHour = currentForecastHour(hours, new Date());
 
                 setForecastHours(hours);
                 setSliderDefaultValue(currentHour?.offset ?? 0);
                 setActiveForecastHour(currentHour?.key ?? "");
-                setForecastData(response.data);
+                setForecastData(forecast);
             })
             .catch((error) => {
                 console.log(error);
@@ -65,10 +59,8 @@ export default function ForecastLayer() {
     };
 
     useEffect(() => {
-        if (assetsFolder.length > 0) {
-            fetchForecastAsset(assetsFolder[0].id);
-        }
-    }, [assetsFolder]);
+        loadForecast();
+    }, []);
 
     const createGradient = () => {
         const colors: string[] = [];

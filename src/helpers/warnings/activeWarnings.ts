@@ -17,6 +17,9 @@ export const localiseWarning = (warning: WeatherWarnings, lng: string): WeatherW
     },
 });
 
+export const warningDescription = (warning: WeatherWarnings, lng: string): string =>
+    (lng === "en" ? warning.description_en : null) ?? warning.description_el ?? "";
+
 const isActive = (warning: WeatherWarnings, now: Date): boolean =>
     dayjs.utc(warning.start_date).valueOf() <= now.getTime() &&
     dayjs.utc(warning.end_date).valueOf() > now.getTime();

@@ -4,6 +4,7 @@ import SvgInline from "@/components/Common/SvgInline";
 import { Measurements, WeatherConditions, StationReading } from "@/types";
 import { HeartIcon } from "@heroicons/react/24/solid";
 import { ColumnDef, createColumnHelper, SortingFn } from "@tanstack/react-table";
+import { NO_VALUE } from "@/constants/display";
 import { fullDateWithTime } from "../../../utils/dateTimeUtils";
 import StationLink from "@/components/Common/StationLink";
 
@@ -28,33 +29,32 @@ export const getColumns = (
     selectedLanguage: string
 ): StationColumn[] => {
     return [
-        columnHelper.accessor(
-            (row) => row.name,
-            {
-                id: "stationName",
-                cell: (info) => {
-                    const { stationId, name, urlSegment, prefecture } = info.row.original;
-                    return (
-                        <StationLink 
-                            stationId={stationId} 
-                            urlSegment={urlSegment}
-                            pageName="station"
-                            className="whitespace-nowrap pr-6 font-bold text-primary"
-                            lang={selectedLanguage}
-                        >
-                            {name}
-                            <span className="block font-normal text-primary opacity-30">
-                                {prefecture.name}
-                            </span>
-                        </StationLink>
-                    );
-                },
-                header: () => <span>
+        columnHelper.accessor((row) => row.name, {
+            id: "stationName",
+            cell: (info) => {
+                const { stationId, name, urlSegment, prefecture } = info.row.original;
+                return (
+                    <StationLink
+                        stationId={stationId}
+                        urlSegment={urlSegment}
+                        pageName="station"
+                        className="whitespace-nowrap pr-6 font-bold text-primary"
+                        lang={selectedLanguage}
+                    >
+                        {name}
+                        <span className="block font-normal text-primary opacity-30">
+                            {prefecture.name}
+                        </span>
+                    </StationLink>
+                );
+            },
+            header: () => (
+                <span>
                     {i18n.getFixedT(selectedLanguage, "common")("StationsTable.stationName")}
-                </span>,
-                sortingFn: sortStatusFn,
-            }
-        ),
+                </span>
+            ),
+            sortingFn: sortStatusFn,
+        }),
         columnHelper.accessor((row) => row.conditionIcon, {
             id: "stationWeatherIcon",
             cell: (info) => {
@@ -67,9 +67,11 @@ export const getColumns = (
                     </div>
                 );
             },
-            header: () => <span>
-                {i18n.getFixedT(selectedLanguage, "common")("StationsTable.stationWeatherIcon")}
-            </span>,
+            header: () => (
+                <span>
+                    {i18n.getFixedT(selectedLanguage, "common")("StationsTable.stationWeatherIcon")}
+                </span>
+            ),
         }),
         columnHelper.accessor((row) => row.temperature, {
             id: "stationTemp",
@@ -92,7 +94,10 @@ export const getColumns = (
             },
             header: () => (
                 <p>
-                    {i18nConditions.getFixedT(selectedLanguage, "weather_conditions")(WeatherConditions.TEMP.toLowerCase())}
+                    {i18nConditions.getFixedT(
+                        selectedLanguage,
+                        "weather_conditions"
+                    )(WeatherConditions.TEMP.toLowerCase())}
                     <span className="ml-1 text-xs">({Measurements.CELCIUS})</span>
                 </p>
             ),
@@ -100,30 +105,39 @@ export const getColumns = (
         }),
         columnHelper.accessor((row) => row.humidity, {
             id: "stationHum",
-            cell: (info) => <span>{info.getValue()}</span>,
+            cell: (info) => <span>{info.getValue() ?? NO_VALUE}</span>,
             header: () => (
                 <p>
-                    {i18nConditions.getFixedT(selectedLanguage, "weather_conditions")(WeatherConditions.HUMIDITY.toLowerCase())}
+                    {i18nConditions.getFixedT(
+                        selectedLanguage,
+                        "weather_conditions"
+                    )(WeatherConditions.HUMIDITY.toLowerCase())}
                     <span className="ml-1 text-xs">({Measurements.PERCENTAGE})</span>
                 </p>
             ),
         }),
         columnHelper.accessor((row) => row.rainMm, {
             id: "stationPerc",
-            cell: (info) => <span>{info.getValue()}</span>,
+            cell: (info) => <span>{info.getValue() ?? NO_VALUE}</span>,
             header: () => (
                 <p>
-                    {i18nConditions.getFixedT(selectedLanguage, "weather_conditions")(WeatherConditions.RAIN.toLowerCase())}
+                    {i18nConditions.getFixedT(
+                        selectedLanguage,
+                        "weather_conditions"
+                    )(WeatherConditions.RAIN.toLowerCase())}
                     <span className="ml-1 text-xs">({Measurements.MILLIMETER})</span>
                 </p>
             ),
         }),
         columnHelper.accessor((row) => row.windSpeedKmh, {
             id: "stationWindSpd",
-            cell: (info) => <span>{info.getValue()}</span>,
+            cell: (info) => <span>{info.getValue() ?? NO_VALUE}</span>,
             header: () => (
                 <p>
-                    {i18nConditions.getFixedT(selectedLanguage, "weather_conditions")(WeatherConditions.WIND.toLowerCase())}
+                    {i18nConditions.getFixedT(
+                        selectedLanguage,
+                        "weather_conditions"
+                    )(WeatherConditions.WIND.toLowerCase())}
                     <span className="ml-1 text-xs">({Measurements.SPEED})</span>
                 </p>
             ),
@@ -144,14 +158,23 @@ export const getColumns = (
                     </div>
                 );
             },
-            header: () => <p>{i18nConditions.getFixedT(selectedLanguage, "weather_conditions")(WeatherConditions.WINDDIR.toLowerCase())}</p>,
+            header: () => (
+                <p>
+                    {i18nConditions.getFixedT(
+                        selectedLanguage,
+                        "weather_conditions"
+                    )(WeatherConditions.WINDDIR.toLowerCase())}
+                </p>
+            ),
         }),
         columnHelper.accessor((row) => row.recordedAt, {
             id: "stationUpdate",
             cell: (info) => {
                 return <span>{fullDateWithTime(info.getValue())}</span>;
             },
-            header: () => <p>{i18n.getFixedT(selectedLanguage, "common")("StationsTable.lastUpdate")}</p>,
+            header: () => (
+                <p>{i18n.getFixedT(selectedLanguage, "common")("StationsTable.lastUpdate")}</p>
+            ),
             enableSorting: false,
         }),
         columnHelper.accessor((row) => row.stationId, {
@@ -168,8 +191,10 @@ export const getColumns = (
                     </div>
                 );
             },
-            header: () => <span>{i18n.getFixedT(selectedLanguage, "common")("StationsTable.favourite")}</span>,
+            header: () => (
+                <span>{i18n.getFixedT(selectedLanguage, "common")("StationsTable.favourite")}</span>
+            ),
             enableSorting: false,
-        })
+        }),
     ];
 };

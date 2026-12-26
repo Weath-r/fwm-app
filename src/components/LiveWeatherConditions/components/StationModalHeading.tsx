@@ -6,6 +6,7 @@ import { timeFromNowUtil } from "@/utils/dateTimeUtils";
 import { AirQualityCalculateCategory, UVCalculateCategory } from "@/helpers/weatherCalculations";
 import { AirQualityColorList, UVColorList } from "@/constants/Colors";
 import { useT } from "@/i18n/client";
+import { NO_VALUE } from "@/constants/display";
 import {
     MapPinIcon,
     ClockIcon,
@@ -52,7 +53,7 @@ export function StationModalHeading({
         "weather_icons"
     )(reading.conditionText);
 
-    const stationNameElement = station.website_url.includes("http") ? (
+    const stationNameElement = station.website_url?.includes("http") ? (
         <a href={station.website_url} target="_blank" rel="noreferrer" className="text-white">
             {reading.name}
         </a>
@@ -74,14 +75,17 @@ export function StationModalHeading({
             stationName: reading.name,
             condition: conditionLabel,
             temp: reading.temperature,
-            humidity: reading.humidity,
-            windDir: i18n_conditions.getFixedT(
-                selectedLanguage,
-                "weather_conditions",
-                "windDir"
-            )(windDirectionCalc(reading.windDirection)),
-            windSpeed: reading.windSpeedKmh,
-            precip: reading.rainMm,
+            humidity: reading.humidity ?? NO_VALUE,
+            windDir:
+                reading.windDirection === null
+                    ? NO_VALUE
+                    : i18n_conditions.getFixedT(
+                          selectedLanguage,
+                          "weather_conditions",
+                          "windDir"
+                      )(windDirectionCalc(reading.windDirection)),
+            windSpeed: reading.windSpeedKmh ?? NO_VALUE,
+            precip: reading.rainMm ?? NO_VALUE,
         }),
         url: `https://myweathr.com${pathname}`,
     };

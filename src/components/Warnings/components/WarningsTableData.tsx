@@ -7,6 +7,7 @@ import {
     SortingFn,
     SortingState,
 } from "@tanstack/react-table";
+import { warningDescription } from "@/helpers/warnings/activeWarnings";
 import { WeatherWarnings } from "@/types";
 import HazardIcon from "./HazardIcon";
 import SvgInline from "@/components/Common/SvgInline";
@@ -28,8 +29,6 @@ const sortHazardFn: SortingFn<WeatherWarnings> = (rowA, rowB) => {
 // Columns initialisation
 const columnHelper = createColumnHelper<WeatherWarnings>();
 const createColumns = (i18n: any, selectedLanguage: string) => {
-    const descriptionColumnId = `description_${selectedLanguage}`;
-
     return [
         columnHelper.accessor((row) => row.date_created, {
             id: "dateCreated",
@@ -90,7 +89,7 @@ const createColumns = (i18n: any, selectedLanguage: string) => {
             ),
             sortingFn: sortHazardFn,
         }),
-        columnHelper.accessor((row) => row[descriptionColumnId], {
+        columnHelper.accessor((row) => warningDescription(row, selectedLanguage), {
             id: "warningDescription",
             cell: (info) => <span>{info.getValue()}</span>,
             header: () => (
