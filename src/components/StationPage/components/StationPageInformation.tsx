@@ -1,5 +1,5 @@
 import { Measurements, WeatherStation } from "@/types";
-import { calculateWindToBft } from "@/utils/weatherConvertUnits";
+import { kmhToBeaufort } from "@/utils/weatherConvertUnits";
 import { useT } from "@/i18n/client";
 import { MapPinIcon, IdentificationIcon, MapIcon } from "@heroicons/react/24/solid";
 import StationTypeLabel from "@/components/Common/General/StationTypeLabel";
@@ -90,7 +90,7 @@ export default function StationPageInformation({
                     <p>
                         <span className="font-bold">
                             {extremeWindSpeedValues.maxValue} {Measurements.SPEED} ~{" "}
-                            {calculateWindToBft(extremeWindSpeedValues.maxValue)} {Measurements.BFT}
+                            {kmhToBeaufort(extremeWindSpeedValues.maxValue)} {Measurements.BFT}
                         </span>
                     </p>
                 </div>

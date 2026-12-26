@@ -29,9 +29,8 @@ export const FetchLiveWeatherStationData = async ({
     }
 
     const currentWeather = currentWeatherRaw.map((elem) => {
-        applyStationTranslations(elem, lng);
         return {
-            ...buildWeatherData(elem),
+            ...buildWeatherData(applyStationTranslations(elem, lng)),
             full_forecast: null as ForecastStructure | null,
             frost_data: null as FrostData | null,
         };

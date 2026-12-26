@@ -133,6 +133,11 @@ flowchart TB
     wd --> stationsList
 ```
 
+The homepage stations grid, major cities, `/stations` and search convert each raw record with
+`toStationReading` (`src/helpers/stationReading.ts`), which owns translated names, URL segment,
+Beaufort force and rain rounding. The station and live-conditions pages keep the raw shape and
+share only its name translation (`localiseStation`).
+
 ### Consumer matrix
 
 | Surface | Component | Runs | Query against `weather_data` | Refresh |

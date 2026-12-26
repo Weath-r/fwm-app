@@ -474,9 +474,11 @@ describe("FetchLiveWeatherStationData", () => {
             isForecastEnabled: false,
         });
 
-        expect(weatherDataFormatUtils.buildWeatherData).toHaveBeenCalledWith(
-            mockWeatherResponse[0]
-        );
+        const [translatedRecord] = (weatherDataFormatUtils.buildWeatherData as jest.Mock).mock
+            .calls[0];
+        expect(translatedRecord.weather_station_id.name).toBe("Test Station EN");
+        expect(translatedRecord.weather_station_id.prefecture_id.label).toBe("Test Prefecture EN");
+        expect(mockWeatherResponse[0].weather_station_id.name).toBe("Test Station");
     });
 
     it("should handle multiple weather stations", async () => {

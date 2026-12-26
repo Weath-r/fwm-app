@@ -1,21 +1,17 @@
 import { useAppStore } from "@/hooks/useAppStore";
 import { useShallow } from "zustand/shallow";
 import { DataService } from "@/services/DataService";
-import { WeatherDataResponse, WeatherStation } from "@/types";
-import { AccessorFnColumnDef } from "@tanstack/react-table";
+import { StationReading, WeatherDataResponse } from "@/types";
+import { toStationReading } from "@/helpers/stationReading";
 import { useMemo, useState, useEffect } from "react";
 import StationsTableData from "./components/StationsTableData";
-import { getColumns } from "./components/StationTableColumns";
+import { getColumns, type StationColumn } from "./components/StationTableColumns";
 import { useT } from "@/i18n/client";
 
 const getStationsTable = (
     title: string,
-    weatherTableData: WeatherDataResponse[],
-    columns: (
-        | AccessorFnColumnDef<WeatherDataResponse, string>
-        | AccessorFnColumnDef<WeatherDataResponse, number>
-        | AccessorFnColumnDef<WeatherDataResponse, WeatherStation>
-    )[],
+    weatherTableData: StationReading[],
+    columns: StationColumn[],
     activeText: string
 ) => {
     return (
@@ -39,7 +35,7 @@ const getStationsTable = (
 
 export default function StationsPage() {
     const dataService = new DataService();
-    const [weatherTableData, setWeatherTableData] = useState<WeatherDataResponse[]>([]);
+    const [latestRecords, setLatestRecords] = useState<WeatherDataResponse[]>([]);
     const { favouriteStations, isStationFavourite, handleFavouriteStationButton } = useAppStore(
         useShallow((state) => ({
             favouriteStations: state.favouriteStations,
@@ -55,45 +51,30 @@ export default function StationsPage() {
         await dataService
             .fetchWeatherStationsWithData()
             .then((response) => {
-                const translatedResponse = response.map((station) => {
-                    if (selectedLanguage && station.weather_station_id.translations) {
-                        const translatedStationName = station.weather_station_id.translations.find(
-                            (t) => t.languages_code === selectedLanguage
-                        );
-                        const translatedPrefectureName =
-                            station.weather_station_id.prefecture_id.translations.find(
-                                (t) => t.languages_code === selectedLanguage
-                            );
-
-                        if (translatedStationName) {
-                            station.weather_station_id.name = translatedStationName.name;
-                        }
-                        if (translatedPrefectureName) {
-                            station.weather_station_id.prefecture_id.label =
-                                translatedPrefectureName.name;
-                        }
-                    }
-                    return station;
-                });
-                setWeatherTableData(translatedResponse);
+                setLatestRecords(response);
             })
             .catch((error) => {
                 // TO-DO handle error properly
                 console.log(error);
-                return setWeatherTableData([]);
+                return setLatestRecords([]);
             });
     };
 
     useEffect(() => {
         getWeatherData();
-    }, [selectedLanguage]);
+    }, []);
+
+    const weatherTableData = useMemo(
+        () => latestRecords.map((record) => toStationReading(record, selectedLanguage)),
+        [latestRecords, selectedLanguage]
+    );
 
     const favSet = new Set(favouriteStations);
-    const favStations: WeatherDataResponse[] = [];
-    const remainingStations: WeatherDataResponse[] = [];
+    const favStations: StationReading[] = [];
+    const remainingStations: StationReading[] = [];
 
     weatherTableData.forEach((station) => {
-        if (favSet.has(station.weather_station_id.id)) {
+        if (favSet.has(station.stationId)) {
             favStations.push(station);
         } else {
             remainingStations.push(station);

@@ -22,6 +22,10 @@ A Next.js weather forecasting and monitoring application with interactive maps, 
 - `architecture/current-architecture.md` — as-is system context, frontend layering, caching rules, `weather_data` flow
 - `architecture/architecture.html` — self-contained rendered version of both (diagrams also live in its `DIAGRAMS` object; update `.md` and `.html` together)
 
+## Domain Glossary
+
+`docs/GLOSSARY.md` defines the domain terms. Use its names in code and docs, and add new terms there (do not create a `GLOSSARY.md` in the repo root).
+
 ## Commands
 
 ```bash
@@ -173,7 +177,7 @@ src/
 │   ├── HistoricalDataSchema.ts / ConfigurationSchemas.ts
 │   ├── WeatherWarnings.ts / EnvironmentalData.ts / AssetsDirectus.ts
 ├── types/                                  # TypeScript types and enums
-│   ├── index.ts, general.ts, weatherData.ts, weatherForecast.ts, stations.ts,
+│   ├── index.ts, general.ts, weatherData.ts, weatherForecast.ts, stations.ts, stationReading.ts,
 │   ├── stationPage.ts, measurements.ts, gisTypes.ts, mapSettings.ts,
 │   ├── climateWeatherData.ts, FthiotidaForecasts.ts, warnings.ts, assets.ts,
 │   ├── loading_messages.ts, leaflet.velocity.d.ts
@@ -181,6 +185,7 @@ src/
 │                                           # environmentalCategories, shareableCards
 ├── helpers/                                # Domain-specific business logic
 │   ├── general.tsx, internationalization.tsx, stationUrlSegment.ts, stationRoutes.ts,
+│   ├── stationReading.ts                   # Raw weather_data record → localised StationReading (see docs/GLOSSARY.md)
 │   ├── weatherCalculations.ts, graphHelpers.tsx, assetsHandling.tsx,
 │   ├── animations.tsx, fthiotidaForecastLocations.tsx
 │   ├── liveWeather/                        # heroBackdrop.ts, heroMood.ts
@@ -243,6 +248,7 @@ src/
 - Server-side page data loaders (`fetchStationPageData`, `fetchWeatherData`) are wrapped in React `cache()` for per-request dedupe
 - Zustand stores for UI/map state; React providers for heavier shared state. `configurationStore` feature flags come from `getConfiguration` via `ConfigStoreHydrator`
 - Translations live in `src/i18n/locales/{en,el}/*.json`; namespaces are loaded on-demand by filename — adding a new `*.json` file is sufficient, no config change needed
+- **Station readings:** lists that show `weather_data` convert each record with `toStationReading(record, lng)` from `src/helpers/stationReading.ts`; do not look up translations, wind force or rain rounding in components. `kmhToBeaufort` is the only Beaufort conversion
 - **Units:** always use the `Measurements` enum from `src/types/measurements.ts` for unit strings (`°C`, `Bft`, `mm`, `hPa`, `%`, etc.) — never hardcode them inline
 - **Weather condition labels** (Wind, Rain, Temperature, etc.): use `useT("weather_conditions")` — translations already exist in both locales
 

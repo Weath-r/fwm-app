@@ -5,6 +5,8 @@ import {
     pressureZones,
     windPlotBands,
 } from "../graphHelpers";
+import { kmhToBeaufort } from "@/utils/weatherConvertUnits";
+import { Measurements } from "@/types/measurements";
 
 describe("graphHelpers", () => {
     describe("temperatureZones", () => {
@@ -127,6 +129,15 @@ describe("graphHelpers", () => {
                         band.style !== undefined ||
                         band.backgroundColor !== undefined
                 ).toBe(true);
+            });
+        });
+
+        it("should label each band with the Beaufort force of its limits", () => {
+            windPlotBands.forEach((band) => {
+                const lowest = kmhToBeaufort(band.from);
+                const highest = kmhToBeaufort(band.to - 1);
+                const force = lowest === highest ? `${lowest}` : `${lowest}-${highest}`;
+                expect(band.label.text).toBe(`${force} ${Measurements.BFT}`);
             });
         });
 
