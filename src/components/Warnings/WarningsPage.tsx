@@ -1,14 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { DataService } from "@/services/DataService";
 import { useT } from "@/i18n/client";
 import { WeatherWarnings } from "@/types";
 import WarningsTableData from "./components/WarningsTableData";
 import { ArrowRightIcon, ArrowLeftIcon } from "@heroicons/react/24/solid";
-import { translatedContent } from "@/utils/transformTranslations";
+import { localiseWarning } from "@/helpers/warnings/activeWarnings";
 
 export default function StationsPage() {
     const dataService = new DataService();
-    const [weatherWarningsTabelData, setWeatherWarningsTabelData] = useState<WeatherWarnings[]>([]);
+    const [untranslatedWarnings, setUntranslatedWarnings] = useState<WeatherWarnings[]>([]);
     const [activePage, setActivePage] = useState<number>(1);
     const [totalPages, setTotalPages] = useState<number>(0);
 
@@ -21,52 +21,23 @@ export default function StationsPage() {
             .then((response) => {
                 setTotalPages(response.totalPages);
 
-                const translatedResponse = response.warnings.map(elem => {
-                    const translatedHazards = translatedContent({
-                        data: [elem.hazard_id],
-                        selectedLanguage,
-                    });
-                    const translatedWarningLevels = translatedContent({
-                        data: [elem.level_id],
-                        selectedLanguage,
-                    });
-                    const translatedWarningLocations = translatedContent({
-                        data: [elem.warning_location_id],
-                        selectedLanguage,
-                    });
-
-                    return {
-                        ...elem,
-                        hazard_id: {
-                            ...elem.hazard_id,
-                            asset: translatedHazards[0].asset || "",
-                            label: translatedHazards[0].label,
-                        },
-                        level_id: {
-                            ...elem.level_id,
-                            color: translatedWarningLevels[0].color || "",
-                            label: translatedWarningLevels[0].label || "",
-                            id: translatedWarningLevels[0].id || 0,
-                        },
-                        warning_location_id: {
-                            ...elem.warning_location_id,
-                            value: translatedWarningLocations[0].value || "",
-                            label: translatedWarningLocations[0].label,
-                        },
-                    };
-                });
-                return setWeatherWarningsTabelData(translatedResponse);
+                setUntranslatedWarnings(response.warnings);
             })
             .catch((error) => {
                 // TO-DO handle error properly
                 console.log(error);
-                return setWeatherWarningsTabelData([]);
+                setUntranslatedWarnings([]);
             });
     };
 
     useEffect(() => {
         getWarningsData();
-    }, [activePage, selectedLanguage]);
+    }, [activePage]);
+
+    const weatherWarningsTabelData = useMemo(
+        () => untranslatedWarnings.map((warning) => localiseWarning(warning, selectedLanguage)),
+        [untranslatedWarnings, selectedLanguage]
+    );
 
     const handleNextPageBtn = () => {
         setActivePage(activePage + 1);

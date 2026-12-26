@@ -63,7 +63,7 @@ flowchart TB
     end
 
     subgraph state["Client state"]
-        stationsProv["StationsProvider (Context)<br/>stations metadata + active warnings<br/>mounted twice: (home) layout & weather-map layout"]
+        stationsProv["StationsProvider (Context)<br/>stations metadata + active warnings by region<br/>mounted in the weather-map layout"]
         mapStore["mapStore (zustand)"]
         confStore["configurationStore (zustand)<br/>feature flags"]
         fcStore["forecastLayerStore (zustand)<br/>forecast grid data"]
@@ -171,8 +171,8 @@ Still open — these are the pressure points the Directus WebSocket design addre
 1. **`/stations` still fetches the last-1h scan client-side** on every mount, uncached — the
    browser cannot read the server Data Cache; the shared client store arrives with the realtime
    work.
-2. **`StationsProvider` is mounted per layout** (home and weather-map), so navigating between them
-   re-fetches stations metadata and warnings.
+2. **`StationsProvider` is mounted in the weather-map layout**, so each visit to the map re-fetches
+   stations metadata and warnings.
 3. **Staleness:** a user sitting on the map or stations list sees data frozen at mount time, while
    crawlers write new readings continuously.
 4. **`DataService` instantiated per component** — harmless but signals no shared data layer on the

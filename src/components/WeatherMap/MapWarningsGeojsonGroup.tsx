@@ -7,20 +7,15 @@ import { FeatureGroup as LeafletFeatureGroup } from "leaflet";
 
 type GeoJsonGroupTypes = {
     groupedWarnings: GroupedWarnings[];
-    shouldRender: boolean;
 };
 export default function MapWarningsGeojsonGroup(props: GeoJsonGroupTypes) {
     const featureGroupRef = useRef<LeafletFeatureGroup>(null);
     const map = useMap();
 
-    const sortedWarnings = useMemo(
-        () => [...props.groupedWarnings].sort((a, b) => a.order - b.order),
-        [props.groupedWarnings]
-    );
-
+    const { groupedWarnings } = props;
     const paneNames = useMemo(
-        () => sortedWarnings.map((_, index) => `warningGroup_${index}`),
-        [sortedWarnings]
+        () => groupedWarnings.map((_, index) => `warningGroup_${index}`),
+        [groupedWarnings]
     );
 
     useEffect(() => {
@@ -40,17 +35,14 @@ export default function MapWarningsGeojsonGroup(props: GeoJsonGroupTypes) {
 
     return (
         <FeatureGroup ref={featureGroupRef}>
-            {props.shouldRender &&
-                sortedWarnings.map((elem, index) => {
-                    return (
-                        <BaseGeoJSON
-                            key={elem.assetName}
-                            assetId={elem.geojson}
-                            fillColor={elem.warningLevel.color}
-                            pane={paneNames[index]}
-                        ></BaseGeoJSON>
-                    );
-                })}
+            {groupedWarnings.map((elem, index) => (
+                <BaseGeoJSON
+                    key={elem.assetName}
+                    assetId={elem.geojson}
+                    fillColor={elem.warningLevel.color}
+                    pane={paneNames[index]}
+                ></BaseGeoJSON>
+            ))}
         </FeatureGroup>
     );
 }

@@ -1,8 +1,8 @@
 "use client";
 import { DataService } from "@/services/DataService";
 import { useConfigurationStore } from "@/stores/configurationStore";
-import { GroupedWarnings, Station, StationResponse } from "@/types";
-import { translatedContent } from "@/utils/transformTranslations";
+import { GroupedWarnings, Station, StationResponse, WeatherWarnings } from "@/types";
+import { groupActiveWarningsByRegion } from "@/helpers/warnings/activeWarnings";
 import { buildStation } from "@/utils/weatherDataFormatUtils";
 import { useParams } from "next/navigation";
 import { createContext, ReactElement, useContext, useEffect, useMemo, useState } from "react";
@@ -14,7 +14,6 @@ interface CurrentStationContextType {
 
 interface WarningsContextType {
     warnings: GroupedWarnings[];
-    shouldRenderWarnings: boolean;
 }
 
 const StationsContext = createContext<CurrentStationContextType>({
@@ -23,24 +22,16 @@ const StationsContext = createContext<CurrentStationContextType>({
 
 const WarningsContext = createContext<WarningsContextType>({
     warnings: [],
-    shouldRenderWarnings: false,
 });
 
 type StationsProviderProps = {
     children: ReactElement<any>;
 };
 
-function getTodayAtMidnight(): string {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return today.toISOString();
-}
-
 export const StationsProvider = ({ children }: StationsProviderProps) => {
     const dataService = new DataService();
     const [stations, setStations] = useState<Station[]>([]);
-    const [warnings, setWarnings] = useState<GroupedWarnings[]>([]);
-    const [shouldRenderWarnings, setShouldRenderWarnings] = useState<boolean>(false);
+    const [unexpiredWarnings, setUnexpiredWarnings] = useState<WeatherWarnings[]>([]);
     const { featureFlags } = useConfigurationStore();
     const areWarningsEnabled = featureFlags.warnings?.showWarningsPanel;
     const params = useParams();
@@ -77,68 +68,13 @@ export const StationsProvider = ({ children }: StationsProviderProps) => {
     };
 
     const fetchWarnings = async () => {
-        const filterDate = getTodayAtMidnight();
         await dataService
-            .fetchWeatherWarningsByCreatedDate(filterDate)
-            .then((response) => {
-                const warnings = response.reduce((acc, warning) => {
-                    const location = warning.warning_location_id.value;
-                    const geojson = warning.warning_location_id.geojson;
-                    const order = warning.warning_location_id.order;
-
-                    const translatedLevels = translatedContent({
-                        data: [warning.level_id],
-                        selectedLanguage: currentLanguage,
-                    });
-                    const translatedHazard = translatedContent({
-                        data: [warning.hazard_id],
-                        selectedLanguage: currentLanguage,
-                    });
-
-                    const translatedLocation = translatedContent({
-                        data: [warning.warning_location_id],
-                        selectedLanguage: currentLanguage,
-                    });
-
-                    const warningLevel = {
-                        ...translatedLevels[0],
-                        id: warning.level_id.id,
-                        color: translatedLevels[0].color ?? "",
-                    };
-
-                    const newWarning = {
-                        ...warning,
-                        hazard_id: { ...warning.hazard_id, ...translatedHazard[0] },
-                    };
-                    const indexOfAcc = acc.findIndex((elem) => elem.assetName === location);
-
-                    if (indexOfAcc < 0) {
-                        acc.push({
-                            assetName: location,
-                            location: translatedLocation[0].label,
-                            warnings: [newWarning],
-                            geojson,
-                            warningLevel,
-                            order,
-                        });
-                    } else {
-                        acc[indexOfAcc].warnings.push(newWarning);
-                    }
-                    return acc;
-                }, [] as GroupedWarnings[]);
-                setWarnings(warnings);
-
-                const perRegionWarnings = Object.values(warnings).reduce((acc, current): number => {
-                    const warningsLegth = current.warnings.length;
-                    acc += warningsLegth;
-                    return acc;
-                }, 0);
-                setShouldRenderWarnings(!!perRegionWarnings);
-            })
+            .fetchUnexpiredWarnings()
+            .then(setUnexpiredWarnings)
             .catch((error) => {
                 // TO-DO handle error properly
                 console.log(error);
-                setWarnings([]);
+                setUnexpiredWarnings([]);
             });
     };
 
@@ -156,10 +92,9 @@ export const StationsProvider = ({ children }: StationsProviderProps) => {
 
     const warningsValue = useMemo(
         () => ({
-            warnings,
-            shouldRenderWarnings,
+            warnings: groupActiveWarningsByRegion(unexpiredWarnings, currentLanguage, new Date()),
         }),
-        [warnings, shouldRenderWarnings]
+        [unexpiredWarnings, currentLanguage]
     );
 
     return (

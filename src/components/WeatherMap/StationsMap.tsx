@@ -55,7 +55,7 @@ const getStationsMarkers = function (stations: Station[], selectedLanguage: stri
 export default function StationsMap() {
     const map = useMapStore((state) => state.map);
     const { stations } = useStationsProvider();
-    const { warnings, shouldRenderWarnings } = useWarningsProvider();
+    const { warnings } = useWarningsProvider();
     const { favouriteStations, showFavouriteStations } = useAppStore();
 
     const favStations = stations.filter((station) =>
@@ -94,10 +94,7 @@ export default function StationsMap() {
             className="map"
         >
             <ClusterStationsLayer markers={markers}></ClusterStationsLayer>
-            <MapWarningsGeojsonGroup
-                groupedWarnings={warnings}
-                shouldRender={shouldRenderWarnings}
-            ></MapWarningsGeojsonGroup>
+            <MapWarningsGeojsonGroup groupedWarnings={warnings}></MapWarningsGeojsonGroup>
             {stations.length > 1 && <TemperatureLayer stationsList={stations}></TemperatureLayer>}
             <WindLayer></WindLayer>
         </BaseMap>
