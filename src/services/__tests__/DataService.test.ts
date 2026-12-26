@@ -547,7 +547,7 @@ describe("DataService", () => {
     });
 
     describe("Weather Warnings", () => {
-        describe("fetchWeatherWarningsByCreatedDate", () => {
+        describe("fetchUnexpiredWarnings", () => {
             it("should fetch active weather warnings", async () => {
                 const mockWarnings = [
                     {
@@ -563,9 +563,7 @@ describe("DataService", () => {
                     data: { data: mockWarnings },
                 });
 
-                const result = await dataService.fetchWeatherWarningsByCreatedDate(
-                    new Date().toISOString()
-                );
+                const result = await dataService.fetchUnexpiredWarnings();
 
                 expect(result).toEqual(mockWarnings);
             });
@@ -575,9 +573,7 @@ describe("DataService", () => {
                     data: { data: [] },
                 });
 
-                const result = await dataService.fetchWeatherWarningsByCreatedDate(
-                    new Date().toISOString()
-                );
+                const result = await dataService.fetchUnexpiredWarnings();
 
                 expect(result).toEqual([]);
             });

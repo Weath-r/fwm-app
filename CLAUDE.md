@@ -62,7 +62,6 @@ src/
 │       ├── not-found.tsx
 │       ├── [...notFound]/page.tsx          # Catch-all 404
 │       ├── (home)/                         # Home route group
-│       │   ├── layout.tsx                  # Mounts StationsProvider
 │       │   ├── page.tsx
 │       │   └── page.homepage.tsx           # RSC sections wrapped in Suspense + skeletons
 │       ├── weather-map/
@@ -189,6 +188,7 @@ src/
 │   ├── general/withFallback.ts             # Logs a failed optional request and returns its fallback
 │   ├── weatherCalculations.ts, graphHelpers.tsx, assetsHandling.tsx,
 │   ├── animations.tsx, fthiotidaForecastLocations.tsx
+│   ├── warnings/activeWarnings.ts          # localiseWarning, groupActiveWarningsByRegion (weather map)
 │   ├── liveWeather/                        # heroBackdrop.ts, heroMood.ts
 │   ├── seo/structuredData.ts
 │   ├── stationPage/getExtremeValues.ts
@@ -251,6 +251,7 @@ src/
 - Translations live in `src/i18n/locales/{en,el}/*.json`; namespaces are loaded on-demand by filename — adding a new `*.json` file is sufficient, no config change needed
 - **Station readings:** lists that show `weather_data` convert each record with `toStationReading(record, lng)` from `src/helpers/stationReading.ts`; do not look up translations, wind force or rain rounding in components. `kmhToBeaufort` is the only Beaufort conversion
 - **Station conditions:** station pages, the map modal and share images load through `getStationConditions` / `getStationReading`, which return `null` for an offline station (no reading within 24 hours). Only the latest reading may fail a page; wrap every optional request in `withFallback`
+- **Warnings:** translate warnings with `localiseWarning` from `src/helpers/warnings/activeWarnings.ts`. The map shows only active warnings, coloured by region severity; upcoming ones appear on the homepage
 - **Units:** always use the `Measurements` enum from `src/types/measurements.ts` for unit strings (`°C`, `Bft`, `mm`, `hPa`, `%`, etc.) — never hardcode them inline
 - **Weather condition labels** (Wind, Rain, Temperature, etc.): use `useT("weather_conditions")` — translations already exist in both locales
 

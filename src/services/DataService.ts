@@ -323,9 +323,8 @@ export class DataService {
     // ============================================
     // WARNINGS DOMAIN
     // ============================================
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    fetchWeatherWarningsByCreatedDate = (date: string): Promise<WeatherWarnings[]> => {
-        const filter = this.buildActiveWarningsFilter();
+    fetchUnexpiredWarnings = (): Promise<WeatherWarnings[]> => {
+        const filter = this.buildUnexpiredWarningsFilter();
         return this.fetchWithValidation<WeatherWarnings[]>(filter, WarningsResponsesSchema as any);
     };
 
@@ -361,7 +360,7 @@ export class DataService {
     };
 
     // Warnings filter builders
-    private buildActiveWarningsFilter = (): string => {
+    private buildUnexpiredWarningsFilter = (): string => {
         const fields =
             "id,date_created,meteoalarm_warning_id,start_date,end_date,description_en,description_el,instruction_en,instruction_el,warning_location_id.label,warning_location_id.value,warning_location_id.geojson,warning_location_id.order,warning_location_id.translations.languages_code,warning_location_id.translations.name,level_id.id,level_id.label,level_id.color,level_id.translations.languages_code,level_id.translations.name,hazard_id.label,hazard_id.asset,hazard_id.translations.languages_code,hazard_id.translations.name";
         const filter = "filter[_and][0][_and][1][end_date][_gt]=$NOW";

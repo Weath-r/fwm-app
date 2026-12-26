@@ -214,7 +214,7 @@
     stale data.</p>
     <ol>
         <li><strong>/stations still fetches the last-1h scan client-side</strong> on every mount, uncached — the browser cannot read the server Data Cache; the shared client store arrives with the realtime work.</li>
-        <li><strong>StationsProvider mounted per layout</strong> (home &amp; weather-map) — metadata and warnings re-fetched on navigation between them.</li>
+        <li><strong>StationsProvider mounted in the weather-map layout</strong> — metadata and warnings re-fetched on each visit to the map.</li>
         <li><strong>Staleness:</strong> map / list viewers see data frozen at mount time while crawlers keep writing.</li>
         <li><code>DataService</code> instantiated per component — a smell showing there is no shared client data layer.</li>
         <li><strong>/fthiotida-forecast reads fthiotida_forecasts unvalidated and uncached:</strong> the route fetches client-side on mount and casts the payload. The homepage section already reads it through a tolerant schema and the tagged cached getter <code>getFthiotidaForecasts</code>; the route moves onto that layer when it is revamped after the section ships.</li>
@@ -2902,7 +2902,7 @@ const DIAGRAMS = {
         warnR["warnings"]
     end
     subgraph state["Client state"]
-        stationsProv["StationsProvider (Context)<br/>stations metadata + active warnings<br/>mounted twice: (home) layout & weather-map layout"]
+        stationsProv["StationsProvider (Context)<br/>stations metadata + active warnings by region<br/>mounted in the weather-map layout"]
         mapStore["mapStore (zustand)"]
         confStore["configurationStore (zustand)<br/>feature flags"]
         fcStore["forecastLayerStore (zustand)<br/>forecast grid data"]

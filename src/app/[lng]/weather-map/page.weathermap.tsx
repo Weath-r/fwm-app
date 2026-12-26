@@ -20,10 +20,6 @@ const LayersMenu = dynamic(() => import("@/components/WeatherMap/LayersMenu"), {
 
 export default function WeatherMapPage({ hazards, warningLevels }: WeatherMapPageProps) {
     const { warnings } = useWarningsProvider();
-    const warningsCount = warnings.reduce((currValue, acc) => {
-        currValue += acc.warnings.length;
-        return currValue;
-    }, 0);
 
     return (
         <main className="relative">
@@ -33,7 +29,7 @@ export default function WeatherMapPage({ hazards, warningLevels }: WeatherMapPag
                 </div>
             </aside>
             <aside
-                className={`absolute left-0 top-1 z-[2] w-full ${warningsCount === 0 ? "hidden" : ""}`}
+                className={`absolute left-0 top-1 z-[2] w-full ${warnings.length === 0 ? "hidden" : ""}`}
             >
                 <WeatherWarningBanner
                     warnings={warnings}
