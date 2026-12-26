@@ -4,8 +4,7 @@ import CityWeatherCard, {
 import dayjs, { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
 import { DataService } from "@/services/DataService";
 import { getLatestReadings } from "@/services/getLatestReadings";
-import { calculateWindToBft } from "@/utils/weatherConvertUnits";
-import { stationUrlSegment } from "@/helpers/stationUrlSegment";
+import { toStationReading } from "@/helpers/stationReading";
 import { resolveEnvironmentalConditions } from "@/helpers/weatherCalculations";
 import { assetUrl } from "@/helpers/assetsHandling";
 import {
@@ -13,6 +12,7 @@ import {
     WeatherForecastResponse,
     ForecastStructure,
     StationEnvironmentalConditions,
+    StationReading,
 } from "@/types";
 
 type MajorCitiesSectionProps = {
@@ -23,8 +23,7 @@ type MajorCitiesSectionProps = {
 };
 
 type BuildCityCardProps = {
-    stationId: number;
-    current: WeatherDataResponse;
+    reading: StationReading;
     forecastRecord: WeatherForecastResponse | undefined;
     environmentalConditions: StationEnvironmentalConditions;
     lng: string;
@@ -71,27 +70,21 @@ function pickForecastSlots(
 }
 
 function buildCityCard({
-    stationId,
-    current,
+    reading,
     forecastRecord,
     environmentalConditions,
     lng,
 }: BuildCityCardProps): CityWeatherCardProps {
-    const station = current.weather_station_id;
-    const translatedName =
-        station.translations?.find((translation) => translation.languages_code === lng)?.name ??
-        station.name;
-
     return {
-        city: translatedName,
-        imageSrc: assetUrl(current.weather_station_id.header_bg),
-        currentAssetId: current.weather_condition_icon ?? "",
-        currentDescription: current.weather_condition ?? "",
-        currentTemp: Math.round(current.temperature),
-        windBeaufort: calculateWindToBft(current.windspd),
-        rainMm: Math.round((current.percipitation ?? 0) * 10) / 10,
+        city: reading.name,
+        imageSrc: assetUrl(reading.headerImageId),
+        currentAssetId: reading.conditionIcon,
+        currentDescription: reading.conditionText,
+        currentTemp: Math.round(reading.temperature),
+        windBeaufort: reading.windBeaufort,
+        rainMm: reading.rainMm ?? 0,
         forecast: pickForecastSlots(forecastRecord?.full_forecast),
-        href: `/${lng}/station/${stationId}/${stationUrlSegment(station)}`,
+        href: `/${lng}/station/${reading.stationId}/${reading.urlSegment}`,
         environmentalConditions,
     };
 }
@@ -113,18 +106,18 @@ export default async function MajorCitiesSection({
         ),
     ]);
 
-    const currentResults = stationIds.map((stationId) => {
-        const reading = latestReadings.find(
+    const cityReadings = stationIds.map((stationId) => {
+        const record = latestReadings.find(
             (candidate) => candidate.weather_station_id.id === stationId
         );
-        return reading ? [reading] : [];
+        return record ? toStationReading(record, lng) : null;
     });
 
     // Environmental data is supplementary: a failure degrades that card's
     // readings to null instead of dropping the card or breaking the section.
     const environmentalDataResults = await Promise.all(
-        currentResults.map((stationCurrent, index) => {
-            const clusterId = stationCurrent[0]?.weather_station_id.cluster;
+        cityReadings.map((reading, index) => {
+            const clusterId = reading?.clusterId;
             if (clusterId === undefined) {
                 return Promise.resolve(null);
             }
@@ -138,21 +131,19 @@ export default async function MajorCitiesSection({
         })
     );
 
-    const cityCards = stationIds
-        .map((stationId, index) => {
-            const current = currentResults[index][0];
-            return current
+    const cityCards = cityReadings
+        .map((reading, index) =>
+            reading
                 ? buildCityCard({
-                      stationId,
-                      current,
+                      reading,
                       forecastRecord: forecastResults[index][0],
                       environmentalConditions: resolveEnvironmentalConditions(
                           environmentalDataResults[index]
                       ),
                       lng,
                   })
-                : null;
-        })
+                : null
+        )
         .filter((card): card is CityWeatherCardProps => card !== null);
 
     if (cityCards.length === 0) return null;

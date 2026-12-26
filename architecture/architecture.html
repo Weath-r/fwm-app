@@ -186,6 +186,10 @@
     bound to page load / navigation. The weather map does <em>not</em> read weather_data today.</p>
     <div class="diagram-card" data-diagram="wdflow"></div>
 
+    <p>The homepage stations grid, major cities, <code>/stations</code> and search convert each raw
+    record with <code>toStationReading</code> (<code>src/helpers/stationReading.ts</code>), which owns
+    translated names, URL segment, Beaufort force and rain rounding. The station and live-conditions
+    pages keep the raw shape and share only its name translation (<code>localiseStation</code>).</p>
     <h3>Consumer matrix</h3>
     <table>
         <tr><th>Surface</th><th>Component</th><th>Runs</th><th>Query</th><th>Refresh</th></tr>

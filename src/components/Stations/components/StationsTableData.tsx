@@ -1,7 +1,7 @@
 import SvgInline from "@/components/Common/SvgInline";
-import { WeatherDataResponse, WeatherStation } from "@/types";
+import { StationReading } from "@/types";
+import type { StationColumn } from "./StationTableColumns";
 import {
-    AccessorFnColumnDef,
     flexRender,
     getCoreRowModel,
     getSortedRowModel,
@@ -13,12 +13,8 @@ import { useState } from "react";
 
 type TableDataProps = {
     title: string;
-    data: WeatherDataResponse[];
-    columns: (
-        | AccessorFnColumnDef<WeatherDataResponse, string>
-        | AccessorFnColumnDef<WeatherDataResponse, number>
-        | AccessorFnColumnDef<WeatherDataResponse, WeatherStation>
-    )[];
+    data: StationReading[];
+    columns: StationColumn[];
 };
 
 export default function StationsTableData(props: Readonly<TableDataProps>) {

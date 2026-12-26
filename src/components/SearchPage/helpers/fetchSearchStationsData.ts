@@ -1,30 +1,25 @@
 import { cache } from "react";
 import { getLatestReadings } from "@/services/getLatestReadings";
+import { toStationReading } from "@/helpers/stationReading";
 import type { StationSearchItem, WeatherDataResponse } from "@/types";
 
 export const fetchSearchStationsData = async (): Promise<StationSearchItem[]> => {
     const latestReadings = await getLatestReadings().catch(() => [] as WeatherDataResponse[]);
 
-    return latestReadings.map((reading) => {
-        const translations = reading.weather_station_id.translations;
-        const prefectureTranslations = reading.weather_station_id.prefecture_id.translations;
+    return latestReadings.map((record) => {
+        const greekReading = toStationReading(record, "el");
+        const englishReading = toStationReading(record, "en");
 
         return {
-            id: reading.weather_station_id.id,
-            temperature: reading.temperature,
-            windSpeed: reading.windspd,
-            windDirection: reading.winddir,
-            weatherConditionIcon: reading.weather_condition_icon,
-            name_el:
-                translations.find((translation) => translation.languages_code === "el")?.name ?? "",
-            name_en:
-                translations.find((translation) => translation.languages_code === "en")?.name ?? "",
-            prefecture_el:
-                prefectureTranslations.find((translation) => translation.languages_code === "el")
-                    ?.name ?? "",
-            prefecture_en:
-                prefectureTranslations.find((translation) => translation.languages_code === "en")
-                    ?.name ?? "",
+            id: greekReading.stationId,
+            temperature: greekReading.temperature,
+            windSpeed: greekReading.windSpeedKmh,
+            windDirection: greekReading.windDirection,
+            weatherConditionIcon: greekReading.conditionIcon,
+            name_el: greekReading.name,
+            name_en: englishReading.name,
+            prefecture_el: greekReading.prefecture.name,
+            prefecture_en: englishReading.prefecture.name,
         };
     });
 };

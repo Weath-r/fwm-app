@@ -33,8 +33,8 @@ export const windSpeedZones = [
     { value: 50, color: "#33cc33" },  // Near gale (7)
     { value: 62, color: "#ffcc00" },  // Gale (8)
     { value: 75, color: "#ff6600" },  // Strong gale (9)
-    { value: 88, color: "#ff0000" },  // Storm (10)
-    { value: 102, color: "#b30000" }, // Violent storm (11)
+    { value: 89, color: "#ff0000" },  // Storm (10)
+    { value: 103, color: "#b30000" }, // Violent storm (11)
     { color: "#800080" }             // Hurricane (≥12)
 ];
 
@@ -64,7 +64,7 @@ export const windPlotBands = [
         to: 6,
         color: "transparent",
         label: {
-            text: `0 ${Measurements.BFT}`,
+            text: `0-1 ${Measurements.BFT}`,
             style: { color: "#b3e6ff" },
         },
     },
@@ -73,7 +73,7 @@ export const windPlotBands = [
         to: 12,
         color: "transparent",
         label: {
-            text: `1-2 ${Measurements.BFT}`,
+            text: `2 ${Measurements.BFT}`,
             style: { color: "#99ccff" },
         },
     },
@@ -133,7 +133,7 @@ export const windPlotBands = [
     },
     {
         from: 75,
-        to: 88,
+        to: 89,
         color: "transparent",
         label: {
             text: `9 ${Measurements.BFT}`,
@@ -141,8 +141,8 @@ export const windPlotBands = [
         },
     },
     {
-        from: 88,
-        to: 102,
+        from: 89,
+        to: 103,
         color: "transparent",
         label: {
             text: `10 ${Measurements.BFT}`,
@@ -150,8 +150,8 @@ export const windPlotBands = [
         },
     },
     {
-        from: 102,
-        to: 117,
+        from: 103,
+        to: 118,
         color: "transparent",
         label: {
             text: `11 ${Measurements.BFT}`,
@@ -159,7 +159,7 @@ export const windPlotBands = [
         },
     },
     {
-        from: 117,
+        from: 118,
         to: 200,
         color: "transparent",
         label: {

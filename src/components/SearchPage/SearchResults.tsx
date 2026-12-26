@@ -1,7 +1,7 @@
 import BaseWeatherIcon from "@/components/BaseComponents/BaseWeatherIcon";
 import SvgInline from "@/components/Common/SvgInline";
 import { Measurements, SearchableStation, StationSearchResult } from "@/types";
-import { calculateWindToBft } from "@/utils/weatherConvertUnits";
+import { kmhToBeaufort } from "@/utils/weatherConvertUnits";
 import { saveRecentSearch } from "@/utils/localStorage";
 import StationLink from "@/components/Common/StationLink";
 import { stationUrlSegment } from "@/helpers/stationUrlSegment";
@@ -70,7 +70,7 @@ export function SearchResults({ results, selectedLanguage }: SearchResultsProps)
                                         className="fill-primary/70"
                                     />
                                 </span>
-                                {calculateWindToBft(item.windSpeed)} {Measurements.BFT}
+                                {kmhToBeaufort(item.windSpeed)} {Measurements.BFT}
                             </span>
                         </span>
                     </StationLink>

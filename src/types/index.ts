@@ -1,5 +1,6 @@
 export * from "./weatherData";
 export * from "./stations";
+export * from "./stationReading";
 export * from "./measurements";
 export * from "./mapSettings";
 export * from "./warnings";

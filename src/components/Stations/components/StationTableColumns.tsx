@@ -1,25 +1,24 @@
 import BaseWeatherIcon from "@/components/BaseComponents/BaseWeatherIcon";
 import CommonButton from "@/components/Common/CommonButton";
 import SvgInline from "@/components/Common/SvgInline";
-import { Measurements, WeatherConditions, WeatherDataResponse } from "@/types";
+import { Measurements, WeatherConditions, StationReading } from "@/types";
 import { HeartIcon } from "@heroicons/react/24/solid";
-import { createColumnHelper, SortingFn } from "@tanstack/react-table";
+import { ColumnDef, createColumnHelper, SortingFn } from "@tanstack/react-table";
 import { fullDateWithTime } from "../../../utils/dateTimeUtils";
 import StationLink from "@/components/Common/StationLink";
-import { stationUrlSegment } from "@/helpers/stationUrlSegment";
+
+export type StationColumn = ColumnDef<StationReading, any>;
 
 // Sorting Fns
-const sortStatusFn: SortingFn<WeatherDataResponse> = (rowA, rowB) => {
-    return rowA.original.weather_station_id.name.localeCompare(
-        rowB.original.weather_station_id.name
-    );
+const sortStatusFn: SortingFn<StationReading> = (rowA, rowB) => {
+    return rowA.original.name.localeCompare(rowB.original.name);
 };
-const sortTemperatureFn: SortingFn<WeatherDataResponse> = (rowA, rowB) => {
+const sortTemperatureFn: SortingFn<StationReading> = (rowA, rowB) => {
     return rowA.original.temperature - rowB.original.temperature;
 };
 
 // Columns initialisation
-const columnHelper = createColumnHelper<WeatherDataResponse>();
+const columnHelper = createColumnHelper<StationReading>();
 export const getColumns = (
     title: string,
     handleFavouriteButton: (stationId: number) => void,
@@ -27,28 +26,25 @@ export const getColumns = (
     i18n: any,
     i18nConditions: any,
     selectedLanguage: string
-) => {
+): StationColumn[] => {
     return [
         columnHelper.accessor(
-            (row) => row.weather_station_id,
-            // `${row.weather_station_id.name}--${row.weather_station_id.prefecture_id.label}`,
+            (row) => row.name,
             {
                 id: "stationName",
                 cell: (info) => {
-                    const stationName = info.getValue().name;
-                    const stationPerfecture = info.getValue().prefecture_id.label;
-                    const stationId = info.getValue().id;
+                    const { stationId, name, urlSegment, prefecture } = info.row.original;
                     return (
                         <StationLink 
                             stationId={stationId} 
-                            urlSegment={stationUrlSegment(info.getValue())}
+                            urlSegment={urlSegment}
                             pageName="station"
                             className="whitespace-nowrap pr-6 font-bold text-primary"
                             lang={selectedLanguage}
                         >
-                            {stationName}
+                            {name}
                             <span className="block font-normal text-primary opacity-30">
-                                {stationPerfecture}
+                                {prefecture.name}
                             </span>
                         </StationLink>
                     );
@@ -59,7 +55,7 @@ export const getColumns = (
                 sortingFn: sortStatusFn,
             }
         ),
-        columnHelper.accessor((row) => row.weather_condition_icon, {
+        columnHelper.accessor((row) => row.conditionIcon, {
             id: "stationWeatherIcon",
             cell: (info) => {
                 return (
@@ -75,23 +71,21 @@ export const getColumns = (
                 {i18n.getFixedT(selectedLanguage, "common")("StationsTable.stationWeatherIcon")}
             </span>,
         }),
-        columnHelper.accessor((row) => `${row.temperature}--${row.temp_difference}`, {
+        columnHelper.accessor((row) => row.temperature, {
             id: "stationTemp",
             cell: (info) => {
-                const tempLabel = info.getValue().split("--");
-                const trendArrowStyle = +tempLabel[1] > 0 ? "fill-success" : "fill-danger";
-                const trendArrowIcon =
-                    +tempLabel[1] > 0 ? "/icons/arrow-up.svg" : "/icons/arrow-down.svg";
-                const trendArrow = +tempLabel[1] !== 0 && (
+                const { temperature, temperatureChange } = info.row.original;
+                const isRising = (temperatureChange ?? 0) > 0;
+                const trendArrow = temperatureChange !== undefined && temperatureChange !== 0 && (
                     <SvgInline
-                        path={trendArrowIcon}
-                        title={`${tempLabel[1]}${Measurements.CELCIUS} in last 30 mins`}
-                        className={`w-2 ${trendArrowStyle}`}
+                        path={isRising ? "/icons/arrow-up.svg" : "/icons/arrow-down.svg"}
+                        title={`${temperatureChange}${Measurements.CELCIUS} in last 30 mins`}
+                        className={`w-2 ${isRising ? "fill-success" : "fill-danger"}`}
                     ></SvgInline>
                 );
                 return (
                     <p className="flex items-center gap-1">
-                        {tempLabel[0]}
+                        {temperature}
                         {trendArrow}
                     </p>
                 );
@@ -114,7 +108,7 @@ export const getColumns = (
                 </p>
             ),
         }),
-        columnHelper.accessor((row) => row.percipitation, {
+        columnHelper.accessor((row) => row.rainMm, {
             id: "stationPerc",
             cell: (info) => <span>{info.getValue()}</span>,
             header: () => (
@@ -124,7 +118,7 @@ export const getColumns = (
                 </p>
             ),
         }),
-        columnHelper.accessor((row) => row.windspd, {
+        columnHelper.accessor((row) => row.windSpeedKmh, {
             id: "stationWindSpd",
             cell: (info) => <span>{info.getValue()}</span>,
             header: () => (
@@ -134,10 +128,9 @@ export const getColumns = (
                 </p>
             ),
         }),
-        columnHelper.accessor((row) => row.winddir, {
+        columnHelper.accessor((row) => row.windDirection, {
             id: "stationWindDir",
             cell: (info) => {
-                const windspd = info.getValue();
                 return (
                     <div className="h-4 w-6">
                         <SvgInline
@@ -145,7 +138,7 @@ export const getColumns = (
                             title="Wind icon"
                             className="fill-primary"
                             style={{
-                                transform: `rotate(${windspd}deg)`,
+                                transform: `rotate(${info.getValue()}deg)`,
                             }}
                         />
                     </div>
@@ -153,7 +146,7 @@ export const getColumns = (
             },
             header: () => <p>{i18nConditions.getFixedT(selectedLanguage, "weather_conditions")(WeatherConditions.WINDDIR.toLowerCase())}</p>,
         }),
-        columnHelper.accessor((row) => row.date_created, {
+        columnHelper.accessor((row) => row.recordedAt, {
             id: "stationUpdate",
             cell: (info) => {
                 return <span>{fullDateWithTime(info.getValue())}</span>;
@@ -161,7 +154,7 @@ export const getColumns = (
             header: () => <p>{i18n.getFixedT(selectedLanguage, "common")("StationsTable.lastUpdate")}</p>,
             enableSorting: false,
         }),
-        columnHelper.accessor((row) => row.weather_station_id.id, {
+        columnHelper.accessor((row) => row.stationId, {
             id: "stationFavourite",
             cell: (info) => {
                 return (
