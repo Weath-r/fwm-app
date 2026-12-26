@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
-import { DataService } from "@/services/DataService";
+import { fetchStationForecast } from "@/services/forecasts";
 import { fetchLatestReadingByStation } from "@/services/readings";
+import { fetchEnvironment, fetchFrostLevel } from "@/services/stations";
 import { localiseStation, toStationReading } from "@/helpers/stationReading";
 import { resolveEnvironmentalConditions } from "@/helpers/weatherCalculations";
 import { withFallback } from "@/helpers/general/withFallback";
@@ -32,17 +33,15 @@ export const getStationConditions = cache(
         stationId: number,
         includeForecast: boolean
     ): Promise<StationConditions | null> => {
-        const dataService = new DataService();
-
-        const [record, forecasts] = await Promise.all([
+        const [record, forecast] = await Promise.all([
             getLatestRecord(stationId),
             includeForecast
                 ? withFallback(
-                      dataService.fetchForecastByStation(stationId),
-                      [],
+                      fetchStationForecast(stationId),
+                      null,
                       `Forecast for station ${stationId}`
                   )
-                : [],
+                : null,
         ]);
 
         if (!record) {
@@ -50,18 +49,18 @@ export const getStationConditions = cache(
         }
 
         const station = localiseStation(record.weather_station_id, lng);
-        const [frostData, environmentalData] = await Promise.all([
+        const [frostLevel, environmentalData] = await Promise.all([
             station.municipality_id === null
-                ? []
+                ? null
                 : withFallback(
-                      dataService.fetchFrostDataByMunicipality(station.municipality_id),
-                      [],
+                      fetchFrostLevel(station.municipality_id),
+                      null,
                       `Frost data for station ${stationId}`
                   ),
             station.cluster === null
                 ? []
                 : withFallback(
-                      dataService.fetchEnvironmentalDataByStation(station.cluster),
+                      fetchEnvironment(station.cluster),
                       [],
                       `Environmental data for station ${stationId}`
                   ),
@@ -70,8 +69,8 @@ export const getStationConditions = cache(
         return {
             reading: toStationReading(record, lng),
             station,
-            forecast: forecasts[0]?.full_forecast ?? null,
-            frostLevel: frostData[0]?.frost_level ?? null,
+            forecast,
+            frostLevel,
             environment: resolveEnvironmentalConditions(environmentalData),
         };
     }

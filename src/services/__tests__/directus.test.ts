@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { directusFieldsFromSchema, jsonColumn } from "@/schemas/directusFields";
-import { DataServiceError, fetchItems } from "../directus";
+import { DirectusError, fetchItems } from "../directus";
 
 const schema = z.object({
     id: z.number(),
@@ -105,19 +105,19 @@ describe("fetchItems", () => {
         await expect(fetchItems("stations", schema)).rejects.toThrow(/stations.*id/);
     });
 
-    it("throws a DataServiceError with the status when Directus refuses", async () => {
+    it("throws a DirectusError with the status when Directus refuses", async () => {
         respond({}, 403);
 
         const error = await fetchItems("stations", schema).catch((reason) => reason);
-        expect(error).toBeInstanceOf(DataServiceError);
+        expect(error).toBeInstanceOf(DirectusError);
         expect(error.status).toBe(403);
     });
 
-    it("throws a DataServiceError when the network fails", async () => {
+    it("throws a DirectusError when the network fails", async () => {
         global.fetch = jest.fn().mockRejectedValue(new Error("offline"));
 
         const error = await fetchItems("stations", schema).catch((reason) => reason);
-        expect(error).toBeInstanceOf(DataServiceError);
+        expect(error).toBeInstanceOf(DirectusError);
         expect(error.message).toMatch(/items\/stations.*offline/);
     });
 });

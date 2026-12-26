@@ -6,6 +6,7 @@ import { ChevronDownIcon, ClockIcon } from "@heroicons/react/20/solid";
 
 import { printIssuedByUser } from "./utils/warningsHelpers";
 import { useState } from "react";
+import { warningDescription } from "@/helpers/warnings/activeWarnings";
 import { GroupedWarnings } from "@/types";
 
 type ClampState = boolean[][];
@@ -108,7 +109,7 @@ export default function WarningsPanel({ warnings, i18n }: Readonly<WarningsPanel
                                                     : "Click to see more"
                                             }
                                         >
-                                            {warning[`description_${selectedLanguage}`]}
+                                            {warningDescription(warning, selectedLanguage)}
                                         </p>
                                         <p className="mt-3 flex items-center border-t border-secondary pt-2 text-xs opacity-60">
                                             <ClockIcon className="mr-1 size-3"></ClockIcon>

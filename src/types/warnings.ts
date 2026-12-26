@@ -1,62 +1,17 @@
-type WarningLocation = {
-    label: string;
-    value: string;
-    geojson: string;
-    order: number;
-    translations: {
-        languages_code: string;
-        name: string;
-    }[];
-};
+import type { z } from "zod";
+import type { WarningHazardSchema, WarningLevelSchema, WarningSchema } from "@/schemas/Warnings";
 
-export type WarningLevel = {
-    id: number;
-    label: string;
-    color: string;
-    value?: string;
-    foreign_id?: number;
-    translations: {
-        languages_code: string;
-        name: string;
-    }[];
-};
+export type WarningLevel = z.infer<typeof WarningLevelSchema>;
 
-export type WarningHazard = {
-    id: number;
-    label: string;
-    asset: string;
-    translations: {
-        languages_code: string;
-        name: string;
-    }[];
-};
+export type WarningHazard = z.infer<typeof WarningHazardSchema>;
 
-export type WeatherWarnings = {
-    id: number;
-    date_created: Date;
-    meteoalarm_warning_id: string;
-    start_date: Date;
-    end_date: Date;
-    description_en: string;
-    description_el: string;
-    instruction_en: string;
-    instruction_el: string;
-    warning_location_id: WarningLocation;
-    level_id: WarningLevel;
-    hazard_id: WarningHazard;
-    [key: string]: any;
-};
+export type WeatherWarnings = z.infer<typeof WarningSchema>;
 
 export type GroupedWarnings = {
     assetName: string;
     location: string;
     warnings: WeatherWarnings[];
-    geojson: string;
+    geojson: string | null;
     warningLevel: WarningLevel;
     order: number;
-};
-
-export type WarningsWithPages = {
-    warnings: WeatherWarnings[];
-    totalPages: number;
 };

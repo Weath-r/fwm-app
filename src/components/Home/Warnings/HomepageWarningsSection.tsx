@@ -1,4 +1,4 @@
-import { DataService } from "@/services/DataService";
+import { fetchUnexpiredWarnings } from "@/services/warnings";
 import { WeatherWarnings } from "@/types";
 import { localiseWarning } from "@/helpers/warnings/activeWarnings";
 import HomepageWarningsSectionView from "@/components/Home/Warnings/HomepageWarningsSectionView";
@@ -9,9 +9,7 @@ type HomepageWarningsSectionProps = {
 };
 
 export default async function HomepageWarningsSection({ lng }: HomepageWarningsSectionProps) {
-    const dataService = new DataService();
-    const warnings = await dataService
-        .fetchUnexpiredWarnings()
+    const warnings = await fetchUnexpiredWarnings()
         .then((data) => data.map((warning) => localiseWarning(warning, lng)))
         .catch(() => [] as WeatherWarnings[]);
 

@@ -29,7 +29,9 @@ const createRow = (stationId: number, name: string, overrides = {}) => ({
 });
 
 const respond = (data: unknown[]) => {
-    global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ data }) });
+    global.fetch = jest
+        .fn()
+        .mockResolvedValue({ ok: true, status: 200, json: async () => ({ data }) });
 };
 const query = () =>
     new URL((global.fetch as jest.Mock).mock.calls[0][0], "http://test").searchParams;
@@ -65,7 +67,9 @@ describe("fetchLatestReadings", () => {
     });
 
     it("treats zero pressure and humidity as missing but keeps other zeros", async () => {
-        respond([createRow(1, "Lamia", { barometer: 0, humidity: 0, windspd: 0, percipitation: 0 })]);
+        respond([
+            createRow(1, "Lamia", { barometer: 0, humidity: 0, windspd: 0, percipitation: 0 }),
+        ]);
 
         expect((await fetchLatestReadings())[0]).toMatchObject({
             barometer: null,

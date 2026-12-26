@@ -46,7 +46,7 @@ flowchart LR
 
 Key property: **the browser talks to Directus directly** (base URL is `NEXT_PUBLIC_APP_BASE_URL`,
 public/anonymous role). The Next.js server is not a proxy for client-side calls — client and
-server both go straight to Directus through the same `DataService`.
+server both go straight to Directus through the same `services/directus.ts`.
 
 ## 2. Frontend layering
 
@@ -76,7 +76,7 @@ flowchart TB
         revalidate --> getters
     end
 
-    ds["DataService — src/services/DataService.ts<br/>single transport chokepoint: fetch → Zod parse → typed result | DataServiceError"]
+    ds["fetchItems — src/services/directus.ts<br/>single transport chokepoint: fetch → Zod parse per row → typed rows | DirectusError"]
 
     directus["Directus REST<br/>items/weather_stations · items/weather_data<br/>items/weather_data_aggregated_monthly · items/historical_climatological_data<br/>items/weather_warnings · items/hazard_types · items/warning_levels<br/>items/weather_forecasts · items/fthiotida_forecasts<br/>items/frost_data · items/environmental_data · files · assets<br/>items/messages (create only)"]
 
@@ -95,7 +95,7 @@ Caching rules today:
 | `getLatestReadings` (last-1h all-stations `weather_data` snapshot) | Data Cache, 60s window | time-based only — **never** wire a per-insert Flow to this tag |
 | `getForecastByStation` (per-station latest forecast) | Data Cache, 6h window + `forecasts` tag | Directus Flow on `weather_forecasts` POSTs `/api/revalidate?tag=forecasts` after each generation run |
 | `getEnvironmentalData` (per-cluster AQI/UV) | Data Cache, 15min window | time-based only |
-| Everything else through `DataService` (incl. **per-station `weather_data` reads** and history) | **uncached** — hits Directus on every render/mount | n/a |
+| Everything else through `services/{readings,stations,warnings,forecasts}.ts` (incl. **per-station `weather_data` reads** and history) | **uncached** — hits Directus on every render/mount | n/a |
 
 Invalidation rule of thumb: **tag** what's written in discrete batches (forecasts, config,
 stations metadata), **TTL** what changes on a rolling cadence (readings snapshot, environmental),
@@ -177,8 +177,8 @@ Still open — these are the pressure points the Directus WebSocket design addre
    stations metadata and warnings.
 3. **Staleness:** a user sitting on the map or stations list sees data frozen at mount time, while
    crawlers write new readings continuously.
-4. **`DataService` instantiated per component** — harmless but signals no shared data layer on the
-   client.
+4. **No shared data layer on the client:** each client component fetches for itself, so the map page
+   requests the last-hour readings twice (header search and temperature layer).
 5. **`/fthiotida-forecast` reads `fthiotida_forecasts` unvalidated and uncached:** the route
    fetches client-side on mount and casts the payload. The homepage section already reads it through
    a tolerant schema and the tagged cached getter `getFthiotidaForecasts`

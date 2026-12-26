@@ -35,14 +35,17 @@ export default function MapWarningsGeojsonGroup(props: GeoJsonGroupTypes) {
 
     return (
         <FeatureGroup ref={featureGroupRef}>
-            {groupedWarnings.map((elem, index) => (
-                <BaseGeoJSON
-                    key={elem.assetName}
-                    assetId={elem.geojson}
-                    fillColor={elem.warningLevel.color}
-                    pane={paneNames[index]}
-                ></BaseGeoJSON>
-            ))}
+            {groupedWarnings.map(
+                (elem, index) =>
+                    elem.geojson && (
+                        <BaseGeoJSON
+                            key={elem.assetName}
+                            assetId={elem.geojson}
+                            fillColor={elem.warningLevel.color}
+                            pane={paneNames[index]}
+                        ></BaseGeoJSON>
+                    )
+            )}
         </FeatureGroup>
     );
 }

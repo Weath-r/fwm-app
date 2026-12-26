@@ -1,7 +1,9 @@
 import CityWeatherCard, {
     type CityWeatherCardProps,
 } from "@/components/Home/MajorCities/CityWeatherCard";
-import { DataService } from "@/services/DataService";
+import { withFallback } from "@/helpers/general/withFallback";
+import { fetchStationForecast } from "@/services/forecasts";
+import { fetchEnvironment } from "@/services/stations";
 import { getLatestReadings } from "@/services/getLatestReadings";
 import { buildForecastSlots } from "@/helpers/stationForecast";
 import { toStationReading } from "@/helpers/stationReading";
@@ -9,7 +11,7 @@ import { resolveEnvironmentalConditions } from "@/helpers/weatherCalculations";
 import { assetUrl } from "@/helpers/assetsHandling";
 import {
     WeatherDataResponse,
-    WeatherForecastResponse,
+    ForecastStructure,
     StationEnvironmentalConditions,
     StationReading,
 } from "@/types";
@@ -23,14 +25,14 @@ type MajorCitiesSectionProps = {
 
 type BuildCityCardProps = {
     reading: StationReading;
-    forecastRecord: WeatherForecastResponse | undefined;
+    forecast: ForecastStructure | null;
     environmentalConditions: StationEnvironmentalConditions;
     lng: string;
 };
 
 function buildCityCard({
     reading,
-    forecastRecord,
+    forecast,
     environmentalConditions,
     lng,
 }: BuildCityCardProps): CityWeatherCardProps {
@@ -42,7 +44,7 @@ function buildCityCard({
         currentTemp: Math.round(reading.temperature),
         windBeaufort: reading.windBeaufort,
         rainMm: reading.rainMm,
-        forecast: buildForecastSlots(forecastRecord?.full_forecast, new Date()),
+        forecast: buildForecastSlots(forecast, new Date()),
         href: `/${lng}/station/${reading.stationId}/${reading.urlSegment}`,
         environmentalConditions,
     };
@@ -54,13 +56,15 @@ export default async function MajorCitiesSection({
     heading,
     subheading,
 }: MajorCitiesSectionProps) {
-    const dataService = new DataService();
-
-    const [latestReadings, forecastResults] = await Promise.all([
+    const [latestReadings, forecasts] = await Promise.all([
         getLatestReadings().catch(() => [] as WeatherDataResponse[]),
         Promise.all(
             stationIds.map((stationId) =>
-                dataService.fetchForecastByStation(stationId).catch(() => [])
+                withFallback(
+                    fetchStationForecast(stationId),
+                    null,
+                    `Forecast for station ${stationId}`
+                )
             )
         ),
     ]);
@@ -80,13 +84,11 @@ export default async function MajorCitiesSection({
             if (clusterId === undefined || clusterId === null) {
                 return Promise.resolve(null);
             }
-            return dataService.fetchEnvironmentalDataByStation(clusterId).catch((error) => {
-                console.error(
-                    `Environmental data unavailable for station ${stationIds[index]} (cluster ${clusterId}):`,
-                    error
-                );
-                return null;
-            });
+            return withFallback(
+                fetchEnvironment(clusterId),
+                null,
+                `Environmental data for station ${stationIds[index]}`
+            );
         })
     );
 
@@ -95,7 +97,7 @@ export default async function MajorCitiesSection({
             reading
                 ? buildCityCard({
                       reading,
-                      forecastRecord: forecastResults[index][0],
+                      forecast: forecasts[index],
                       environmentalConditions: resolveEnvironmentalConditions(
                           environmentalDataResults[index]
                       ),

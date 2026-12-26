@@ -27,7 +27,7 @@ export const resolveEnvironmentalConditions = (
     const airQualityIndex = hourly.european_aqi[nearestIndex];
 
     return {
-        uvIndex: uvIndex !== undefined ? Math.ceil(uvIndex) : null,
+        uvIndex: typeof uvIndex === "number" ? Math.ceil(uvIndex) : null,
         airQualityIndex: airQualityIndex || null,
     };
 };

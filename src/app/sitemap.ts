@@ -2,8 +2,7 @@ import type { MetadataRoute } from "next";
 import configuration from "./appConfig";
 
 import { getWeatherStations } from "@/services/getWeatherStations";
-import { getBlogPosts } from "@/services/getBlogPosts";
-import { getBlogCategories } from "@/services/getBlogCategories";
+import { getBlogCategories, getBlogPosts } from "@/services/getBlogData";
 import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 import { blogPostLastModified } from "@/helpers/blog/blogHelpers";
 import { blogCategoryUrl } from "@/helpers/blog/blogIndexMetadata";

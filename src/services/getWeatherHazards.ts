@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { DataService } from "@/services/DataService";
+import { WarningHazardSchema } from "@/schemas/Warnings";
+import { fetchItems } from "@/services/directus";
 import { CACHE_TAGS } from "@/services/cacheTags";
 import type { WarningHazard } from "@/types";
 
@@ -10,8 +11,7 @@ const HAZARDS_REVALIDATE_SECONDS = 604_800;
 
 export const getWeatherHazards = cache(
     async (): Promise<WarningHazard[]> =>
-        new DataService().fetchWeatherHazards({
-            revalidate: HAZARDS_REVALIDATE_SECONDS,
-            tags: [HAZARDS_CACHE_TAG],
+        fetchItems("hazard_types", WarningHazardSchema, {
+            next: { revalidate: HAZARDS_REVALIDATE_SECONDS, tags: [HAZARDS_CACHE_TAG] },
         })
 );

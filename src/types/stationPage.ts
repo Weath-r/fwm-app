@@ -5,7 +5,7 @@ export type StationPageCombinedGraph = {
     type: "area" | "spline" | "column";
     data: {
         x: number;
-        y: number;
+        y: number | null;
     }[];
     yAxis?: number;
     zones?: any;

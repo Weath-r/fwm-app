@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { DataService } from "@/services/DataService";
+import { fetchStations } from "@/services/stations";
 import { CACHE_TAGS } from "@/services/cacheTags";
 import type { StationResponse } from "@/types";
 
@@ -10,7 +10,7 @@ const STATIONS_REVALIDATE_SECONDS = 86_400;
 
 export const getWeatherStations = cache(
     async (): Promise<StationResponse[]> =>
-        new DataService().fetchWeatherStations({
+        fetchStations({
             revalidate: STATIONS_REVALIDATE_SECONDS,
             tags: [STATIONS_CACHE_TAG],
         })

@@ -1,4 +1,4 @@
-import { DataService } from "@/services/DataService";
+import { fetchStations } from "@/services/stations";
 import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 
 const STATION_URL_SEGMENTS_TTL_MS = 10 * 60 * 1000;
@@ -7,7 +7,7 @@ let cachedUrlSegments: { urlSegments: Map<number, string>; expiresAt: number } |
 let pendingRequest: Promise<Map<number, string>> | null = null;
 
 const loadStationUrlSegments = async (): Promise<Map<number, string>> => {
-    const stations = await new DataService().fetchWeatherStations();
+    const stations = await fetchStations();
     return new Map(stations.map((station) => [station.id, stationUrlSegment(station)]));
 };
 

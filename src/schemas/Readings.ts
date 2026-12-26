@@ -1,11 +1,10 @@
 import { z } from "zod";
-import { jsonColumn } from "@/schemas/directusFields";
+import { LocationSchema } from "@/schemas/Stations";
+import { TranslationsSchema } from "@/schemas/translations";
 
 const measurement = z.number().nullable();
 // Stations that lose a sensor report 0 for these, which is never a real value.
 const nonZeroMeasurement = measurement.transform((value) => value || null);
-
-const translations = z.array(z.object({ languages_code: z.string(), name: z.string() })).nullable();
 
 export const MeasurementsSchema = z.object({
     date_created: z.string(),
@@ -24,11 +23,12 @@ const ReadingStationSchema = z.object({
     website_url: z.string().nullable(),
     header_bg: z.string().nullable(),
     cluster: z.number().nullable(),
-    location: jsonColumn(
-        z.object({ type: z.string(), coordinates: z.tuple([z.number(), z.number()]) })
-    ).nullable(),
-    translations,
-    prefecture_id: z.object({ label: z.string().min(1), translations }),
+    location: LocationSchema.nullable(),
+    translations: TranslationsSchema.nullable(),
+    prefecture_id: z.object({
+        label: z.string().min(1),
+        translations: TranslationsSchema.nullable(),
+    }),
 });
 
 const StationDetailsSchema = ReadingStationSchema.extend({

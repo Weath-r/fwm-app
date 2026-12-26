@@ -1,11 +1,15 @@
-const mockDataService = {
-    fetchForecastByStation: jest.fn(),
-    fetchFrostDataByMunicipality: jest.fn(),
-    fetchEnvironmentalDataByStation: jest.fn(),
+const mockRequests = {
+    fetchStationForecast: jest.fn(),
+    fetchFrostLevel: jest.fn(),
+    fetchEnvironment: jest.fn(),
 };
 
-jest.mock("@/services/DataService", () => ({
-    DataService: jest.fn().mockImplementation(() => mockDataService),
+jest.mock("@/services/forecasts", () => ({
+    fetchStationForecast: (stationId: number) => mockRequests.fetchStationForecast(stationId),
+}));
+jest.mock("@/services/stations", () => ({
+    fetchFrostLevel: (municipalityId: number) => mockRequests.fetchFrostLevel(municipalityId),
+    fetchEnvironment: (clusterId: number) => mockRequests.fetchEnvironment(clusterId),
 }));
 
 const mockFetchLatestReadingByStation = jest.fn();
@@ -55,9 +59,9 @@ describe("getStationConditions", () => {
         jest.useFakeTimers({ now: NOW });
         consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
         mockFetchLatestReadingByStation.mockResolvedValue(createRecord());
-        mockDataService.fetchForecastByStation.mockResolvedValue([{ full_forecast: forecast }]);
-        mockDataService.fetchFrostDataByMunicipality.mockResolvedValue([{ frost_level: 2 }]);
-        mockDataService.fetchEnvironmentalDataByStation.mockResolvedValue([
+        mockRequests.fetchStationForecast.mockResolvedValue(forecast);
+        mockRequests.fetchFrostLevel.mockResolvedValue(2);
+        mockRequests.fetchEnvironment.mockResolvedValue([
             {
                 hourly: { time: ["2026-12-26T12:00:00Z"], uv_index: [1.2], european_aqi: [25] },
             },
@@ -79,20 +83,20 @@ describe("getStationConditions", () => {
             frostLevel: 2,
             environment: { uvIndex: 2, airQualityIndex: 25 },
         });
-        expect(mockDataService.fetchFrostDataByMunicipality).toHaveBeenCalledWith(21);
-        expect(mockDataService.fetchEnvironmentalDataByStation).toHaveBeenCalledWith(3);
+        expect(mockRequests.fetchFrostLevel).toHaveBeenCalledWith(21);
+        expect(mockRequests.fetchEnvironment).toHaveBeenCalledWith(3);
     });
 
     it("skips the forecast when it is not wanted", async () => {
         const conditions = await load(false);
 
         expect(conditions?.forecast).toBeNull();
-        expect(mockDataService.fetchForecastByStation).not.toHaveBeenCalled();
+        expect(mockRequests.fetchStationForecast).not.toHaveBeenCalled();
     });
 
     it("reports no forecast or frost when there are no records", async () => {
-        mockDataService.fetchForecastByStation.mockResolvedValue([]);
-        mockDataService.fetchFrostDataByMunicipality.mockResolvedValue([]);
+        mockRequests.fetchStationForecast.mockResolvedValue(null);
+        mockRequests.fetchFrostLevel.mockResolvedValue(null);
 
         expect(await load()).toMatchObject({ forecast: null, frostLevel: null });
     });
@@ -104,8 +108,8 @@ describe("getStationConditions", () => {
         mockFetchLatestReadingByStation.mockResolvedValue(record);
 
         expect(await load()).toBeNull();
-        expect(mockDataService.fetchFrostDataByMunicipality).not.toHaveBeenCalled();
-        expect(mockDataService.fetchEnvironmentalDataByStation).not.toHaveBeenCalled();
+        expect(mockRequests.fetchFrostLevel).not.toHaveBeenCalled();
+        expect(mockRequests.fetchEnvironment).not.toHaveBeenCalled();
     });
 
     it("is available with a reading exactly 24 hours old", async () => {
@@ -115,14 +119,11 @@ describe("getStationConditions", () => {
     });
 
     it.each([
-        ["fetchForecastByStation", { forecast: null }],
-        ["fetchFrostDataByMunicipality", { frostLevel: null }],
-        [
-            "fetchEnvironmentalDataByStation",
-            { environment: { uvIndex: null, airQualityIndex: null } },
-        ],
+        ["fetchStationForecast", { forecast: null }],
+        ["fetchFrostLevel", { frostLevel: null }],
+        ["fetchEnvironment", { environment: { uvIndex: null, airQualityIndex: null } }],
     ] as const)("keeps the reading and logs when %s fails", async (method, expected) => {
-        mockDataService[method].mockRejectedValue(new Error("offline"));
+        mockRequests[method].mockRejectedValue(new Error("offline"));
 
         expect(await load()).toMatchObject({ reading: { temperature: 5.8 }, ...expected });
         expect(consoleError).toHaveBeenCalledTimes(1);
@@ -149,9 +150,9 @@ describe("getStationReading", () => {
         const { getStationReading } = await import("../getStationConditions");
 
         expect(await getStationReading("el", 14)).toMatchObject({ name: "Αγία Μαρίνα" });
-        expect(mockDataService.fetchForecastByStation).not.toHaveBeenCalled();
-        expect(mockDataService.fetchFrostDataByMunicipality).not.toHaveBeenCalled();
-        expect(mockDataService.fetchEnvironmentalDataByStation).not.toHaveBeenCalled();
+        expect(mockRequests.fetchStationForecast).not.toHaveBeenCalled();
+        expect(mockRequests.fetchFrostLevel).not.toHaveBeenCalled();
+        expect(mockRequests.fetchEnvironment).not.toHaveBeenCalled();
     });
 
     it("is unavailable when the station is offline", async () => {

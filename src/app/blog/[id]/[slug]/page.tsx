@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import BlogPostPage from "@/components/Blog/BlogPostPage";
-import { getBlogPostById } from "@/services/getBlogPostById";
-import { getBlogPosts } from "@/services/getBlogPosts";
+import { getBlogPostById, getBlogPosts } from "@/services/getBlogData";
 import JsonLd from "@/components/Seo/JsonLd";
 import { blogPostLastModified, postExcerpt } from "@/helpers/blog/blogHelpers";
 import { assetUrl } from "@/helpers/assetsHandling";

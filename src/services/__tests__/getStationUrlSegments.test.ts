@@ -1,9 +1,7 @@
 const mockFetchStationsForUrlSegments = jest.fn();
 
-jest.mock("@/services/DataService", () => ({
-    DataService: jest.fn().mockImplementation(() => ({
-        fetchWeatherStations: mockFetchStationsForUrlSegments,
-    })),
+jest.mock("@/services/stations", () => ({
+    fetchStations: () => mockFetchStationsForUrlSegments(),
 }));
 
 const stations = [

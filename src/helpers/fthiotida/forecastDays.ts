@@ -1,8 +1,8 @@
 import dayjs, { GREECE_TIMEZONE } from "@/utils/dateTimeUtils";
 import {
     FthiotidaForecastEntrySchema,
-    FthiotidaForecastRecordSchema,
     type FthiotidaForecastEntry,
+    type FthiotidaForecastRecord,
 } from "@/schemas/FthiotidaForecasts";
 
 export type FthiotidaForecastDay = {
@@ -31,24 +31,21 @@ const parseEntries = (data: Record<string, unknown>): Record<string, FthiotidaFo
         })
     );
 
-export const parseForecastRecords = (records: unknown[]): FthiotidaForecastDay[] => {
+export const parseForecastRecords = (
+    records: FthiotidaForecastRecord[]
+): FthiotidaForecastDay[] => {
     const newestByDate = new Map<string, FthiotidaForecastDay>();
-    records.forEach((record) => {
-        const result = FthiotidaForecastRecordSchema.safeParse(record);
-        if (!result.success) {
-            console.warn("Skipping invalid Fthiotida forecast record", result.error.issues);
-            return;
-        }
-        const forecastDate = toIsoDate(result.data.forecast.dates.forecast_date);
+    records.forEach(({ id, forecast }) => {
+        const forecastDate = toIsoDate(forecast.dates.forecast_date);
         if (!forecastDate) {
             return;
         }
         const existing = newestByDate.get(forecastDate);
-        if (!existing || existing.id < result.data.id) {
+        if (!existing || existing.id < id) {
             newestByDate.set(forecastDate, {
-                id: result.data.id,
+                id,
                 forecastDate,
-                entries: parseEntries(result.data.forecast.data),
+                entries: parseEntries(forecast.data),
             });
         }
     });

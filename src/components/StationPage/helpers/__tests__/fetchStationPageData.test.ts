@@ -1,10 +1,10 @@
 import { fetchStationPageData } from "../fetchStationPageData";
-import { DataService } from "@/services/DataService";
 import { fetchMonthReadings } from "@/services/readings";
+import { fetchMonthlyHistory } from "@/services/stations";
 import { getClimatologyData } from "@/services/getClimatologyData";
 import { getStationConditions } from "@/services/getStationConditions";
 
-jest.mock("@/services/DataService");
+jest.mock("@/services/stations");
 jest.mock("@/services/readings");
 jest.mock("@/services/getClimatologyData");
 jest.mock("@/services/getStationConditions");
@@ -14,21 +14,16 @@ const monthReadings = [{ temperature: 20 }];
 const historicalData = [{ year: 2024, month: 1 }];
 const climateData = [{ mean_temperature: 12 }];
 
-const mockDataService = {
-    fetchStationHistoricalData: jest.fn(),
-};
-
 describe("fetchStationPageData", () => {
     let consoleError: jest.SpyInstance;
 
     beforeEach(() => {
         jest.clearAllMocks();
         consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
-        (DataService as jest.Mock).mockImplementation(() => mockDataService);
         (getStationConditions as jest.Mock).mockResolvedValue(conditions);
         (getClimatologyData as jest.Mock).mockResolvedValue(climateData);
         (fetchMonthReadings as jest.Mock).mockResolvedValue(monthReadings);
-        mockDataService.fetchStationHistoricalData.mockResolvedValue(historicalData);
+        (fetchMonthlyHistory as jest.Mock).mockResolvedValue(historicalData);
     });
 
     afterEach(() => consoleError.mockRestore());
@@ -53,7 +48,7 @@ describe("fetchStationPageData", () => {
 
     it.each([
         ["monthReadings", fetchMonthReadings as jest.Mock],
-        ["historicalData", mockDataService.fetchStationHistoricalData],
+        ["historicalData", fetchMonthlyHistory as jest.Mock],
         ["climateData", getClimatologyData as jest.Mock],
     ])("empties only %s when its request fails", async (section, request) => {
         request.mockRejectedValue(new Error("offline"));

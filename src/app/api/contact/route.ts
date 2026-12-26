@@ -1,5 +1,5 @@
 import { ContactRequestSchema } from "@/schemas/ContactMessage";
-import { DataService } from "@/services/DataService";
+import { requestDirectus } from "@/services/directus";
 import { verifyTurnstileToken } from "@/services/verifyTurnstileToken";
 
 const CONTACT_REFERRER = "myWeathr.com - Contact form";
@@ -23,9 +23,9 @@ export async function POST(request: Request) {
         if (!(await verifyTurnstileToken(turnstileToken, turnstileSecret))) {
             return errorResponse("challenge_failed", 403);
         }
-        await new DataService().createContactMessage({
-            ...contactMessage,
-            referrer: CONTACT_REFERRER,
+        await requestDirectus("items/messages", {
+            method: "POST",
+            body: JSON.stringify({ ...contactMessage, referrer: CONTACT_REFERRER }),
         });
     } catch (error) {
         console.error("Contact form:", error instanceof Error ? error.message : "Unknown error");

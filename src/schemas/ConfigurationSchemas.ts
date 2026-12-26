@@ -1,9 +1,7 @@
 import { z } from "zod";
+import { jsonColumn } from "@/schemas/directusFields";
 
-export const Configuration = z.object({
-    id: z.number().min(1),
+export const ConfigurationSchema = z.object({
     value: z.string().min(1),
-    config: z.any(),
+    config: jsonColumn(z.any()),
 });
-
-export const ConfigurationSchema = z.array(Configuration);

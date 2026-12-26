@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import BlogIndexPage from "@/components/Blog/BlogIndexPage";
-import { getBlogPosts } from "@/services/getBlogPosts";
-import { getBlogCategories } from "@/services/getBlogCategories";
+import { getBlogCategories, getBlogPosts } from "@/services/getBlogData";
 import { buildBlogIndexMetadata } from "@/helpers/blog/blogIndexMetadata";
 
 type BlogPageProps = {

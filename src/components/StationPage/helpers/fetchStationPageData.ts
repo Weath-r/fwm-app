@@ -1,6 +1,6 @@
 import { cache } from "react";
-import { DataService } from "@/services/DataService";
 import { fetchMonthReadings } from "@/services/readings";
+import { fetchMonthlyHistory } from "@/services/stations";
 import { getClimatologyData } from "@/services/getClimatologyData";
 import { getStationConditions } from "@/services/getStationConditions";
 import { withFallback } from "@/helpers/general/withFallback";
@@ -10,13 +10,11 @@ export const fetchStationPageData = async (
     lng: string,
     stationId: number
 ): Promise<StationPageData | null> => {
-    const dataService = new DataService();
-
     const [conditions, monthReadings, historicalData] = await Promise.all([
         getStationConditions(lng, stationId, true),
         withFallback(fetchMonthReadings(stationId), [], `Month readings for station ${stationId}`),
         withFallback(
-            dataService.fetchStationHistoricalData(stationId),
+            fetchMonthlyHistory(stationId),
             [],
             `Historical data for station ${stationId}`
         ),
