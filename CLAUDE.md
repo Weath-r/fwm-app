@@ -162,6 +162,8 @@ src/
 │   ├── useDialog.ts / useFetchAssetsFromFolder.ts / useAnimeIcon.ts / useRedirectToHomeOnBack.ts
 ├── services/
 │   ├── DataService.ts                      # Single API client: fetch → Zod parse → typed result
+│   ├── directus.ts                         # fetchItems: fields from the Zod schema, all rows by default, bad rows skipped
+│   ├── readings.ts                         # Weather readings (weather_data); other collections still in DataService
 │   ├── cacheTags.ts                        # Central registry of Next.js Data Cache tags
 │   ├── getWeatherStations.ts               # Cached server getters: fetch + revalidate window + tag
 │   ├── getConfiguration.ts                 # Feature flags, shared across requests
@@ -173,6 +175,8 @@ src/
 │   ├── getClimatologyData.ts / getWeatherHazards.ts / getWarningLevels.ts
 ├── schemas/                                # Zod schemas for all API responses
 │   ├── index.ts
+│   ├── directusFields.ts                   # directusFieldsFromSchema / jsonColumn: Directus fields derived from a schema
+│   ├── Readings.ts                         # weather_data rows; their types are inferred from here
 │   ├── WeatherData.ts / WeatherStations.ts / ClimatologyData.ts
 │   ├── HistoricalDataSchema.ts / ConfigurationSchemas.ts
 │   ├── WeatherWarnings.ts / EnvironmentalData.ts / AssetsDirectus.ts
@@ -245,6 +249,7 @@ src/
 
 - Server components by default; use `"use client"` only when needed
 - All API calls go through `DataService` — no raw fetch/HTTP calls in components
+- **New Directus requests:** write the row schema, then call `fetchItems(collection, schema, { filter, sort, limit, next })` in the `services/` file for its topic (e.g. `services/readings.ts`). Never list `fields` by hand; mark JSON columns with `jsonColumn`. A bad row is skipped and logged; if every row is bad it throws. Show missing measurements as `NO_VALUE` (`constants/display.ts`)
 - **Server data layer:** reads that benefit from caching go through `src/services/get*.ts` getters, which pass Next.js Data Cache options (`revalidate` + tag) into `DataService`. Tags are registered centrally in `services/cacheTags.ts`; `/api/revalidate?tag=…` (Bearer-secret-gated, called by Directus Flows) invalidates on demand. Calls without cache options are uncached
 - **Cache invalidation rule of thumb:** tag what's written in discrete batches (forecasts, config, stations metadata), TTL what changes on a rolling cadence (`getLatestReadings` 60s, `getEnvironmentalData` 15min), never tag what's written continuously (`weather_data` inserts). Homepage sections and server page loaders consume the shared `getLatestReadings` snapshot instead of querying `weather_data` per station; `/stations` (client) still fetches directly
 - **Homepage section pattern:** each section is a server component that fetches (`*Section.tsx`), renders through a presentational client component (`*SectionView.tsx`), and streams behind `Suspense` with a `*Skeleton.tsx` fallback

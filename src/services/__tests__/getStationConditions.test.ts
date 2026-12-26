@@ -1,5 +1,4 @@
 const mockDataService = {
-    fetchWeatherDataByStation: jest.fn(),
     fetchForecastByStation: jest.fn(),
     fetchFrostDataByMunicipality: jest.fn(),
     fetchEnvironmentalDataByStation: jest.fn(),
@@ -7,6 +6,12 @@ const mockDataService = {
 
 jest.mock("@/services/DataService", () => ({
     DataService: jest.fn().mockImplementation(() => mockDataService),
+}));
+
+const mockFetchLatestReadingByStation = jest.fn();
+
+jest.mock("@/services/readings", () => ({
+    fetchLatestReadingByStation: (stationId: number) => mockFetchLatestReadingByStation(stationId),
 }));
 
 const NOW = new Date("2026-12-26T12:00:00Z");
@@ -49,7 +54,7 @@ describe("getStationConditions", () => {
         jest.clearAllMocks();
         jest.useFakeTimers({ now: NOW });
         consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
-        mockDataService.fetchWeatherDataByStation.mockResolvedValue([createRecord()]);
+        mockFetchLatestReadingByStation.mockResolvedValue(createRecord());
         mockDataService.fetchForecastByStation.mockResolvedValue([{ full_forecast: forecast }]);
         mockDataService.fetchFrostDataByMunicipality.mockResolvedValue([{ frost_level: 2 }]);
         mockDataService.fetchEnvironmentalDataByStation.mockResolvedValue([
@@ -93,10 +98,10 @@ describe("getStationConditions", () => {
     });
 
     it.each([
-        ["no reading", []],
-        ["a reading older than 24 hours", [createRecord("2026-12-25T11:59:59.000Z")]],
-    ])("is unavailable with %s", async (_case, records) => {
-        mockDataService.fetchWeatherDataByStation.mockResolvedValue(records);
+        ["no reading", null],
+        ["a reading older than 24 hours", createRecord("2026-12-25T11:59:59.000Z")],
+    ])("is unavailable with %s", async (_case, record) => {
+        mockFetchLatestReadingByStation.mockResolvedValue(record);
 
         expect(await load()).toBeNull();
         expect(mockDataService.fetchFrostDataByMunicipality).not.toHaveBeenCalled();
@@ -104,9 +109,7 @@ describe("getStationConditions", () => {
     });
 
     it("is available with a reading exactly 24 hours old", async () => {
-        mockDataService.fetchWeatherDataByStation.mockResolvedValue([
-            createRecord("2026-12-25T12:00:00.000Z"),
-        ]);
+        mockFetchLatestReadingByStation.mockResolvedValue(createRecord("2026-12-25T12:00:00.000Z"));
 
         expect(await load()).not.toBeNull();
     });
@@ -126,7 +129,7 @@ describe("getStationConditions", () => {
     });
 
     it("throws when the reading request fails", async () => {
-        mockDataService.fetchWeatherDataByStation.mockRejectedValue(new Error("offline"));
+        mockFetchLatestReadingByStation.mockRejectedValue(new Error("offline"));
 
         await expect(load()).rejects.toThrow("offline");
     });
@@ -142,7 +145,7 @@ describe("getStationReading", () => {
     afterEach(() => jest.useRealTimers());
 
     it("loads only the reading", async () => {
-        mockDataService.fetchWeatherDataByStation.mockResolvedValue([createRecord()]);
+        mockFetchLatestReadingByStation.mockResolvedValue(createRecord());
         const { getStationReading } = await import("../getStationConditions");
 
         expect(await getStationReading("el", 14)).toMatchObject({ name: "Αγία Μαρίνα" });
@@ -152,9 +155,7 @@ describe("getStationReading", () => {
     });
 
     it("is unavailable when the station is offline", async () => {
-        mockDataService.fetchWeatherDataByStation.mockResolvedValue([
-            createRecord("2026-11-30T14:30:23.869Z"),
-        ]);
+        mockFetchLatestReadingByStation.mockResolvedValue(createRecord("2026-11-30T14:30:23.869Z"));
         const { getStationReading } = await import("../getStationConditions");
 
         expect(await getStationReading("el", 14)).toBeNull();

@@ -1,20 +1,21 @@
 import "server-only";
 import { cache } from "react";
 import { DataService } from "@/services/DataService";
+import { fetchLatestReadingByStation } from "@/services/readings";
 import { localiseStation, toStationReading } from "@/helpers/stationReading";
 import { resolveEnvironmentalConditions } from "@/helpers/weatherCalculations";
 import { withFallback } from "@/helpers/general/withFallback";
 import dayjs from "@/utils/dateTimeUtils";
-import type { StationConditions, StationReading, WeatherDataResponse } from "@/types";
+import type { StationConditions, StationReading } from "@/types";
 
 const OFFLINE_AFTER_MS = 24 * 60 * 60 * 1000;
 
-const isOnline = (record: WeatherDataResponse): boolean =>
-    Date.now() - dayjs.utc(record.date_created).valueOf() <= OFFLINE_AFTER_MS;
+const isOnline = (recordedAt: string): boolean =>
+    Date.now() - dayjs.utc(recordedAt).valueOf() <= OFFLINE_AFTER_MS;
 
-const getLatestRecord = cache(async (stationId: number): Promise<WeatherDataResponse | null> => {
-    const [record] = await new DataService().fetchWeatherDataByStation(stationId);
-    return record && isOnline(record) ? record : null;
+const getLatestRecord = cache(async (stationId: number) => {
+    const record = await fetchLatestReadingByStation(stationId);
+    return record && isOnline(record.date_created) ? record : null;
 });
 
 export const getStationReading = async (
@@ -50,16 +51,20 @@ export const getStationConditions = cache(
 
         const station = localiseStation(record.weather_station_id, lng);
         const [frostData, environmentalData] = await Promise.all([
-            withFallback(
-                dataService.fetchFrostDataByMunicipality(station.municipality_id),
-                [],
-                `Frost data for station ${stationId}`
-            ),
-            withFallback(
-                dataService.fetchEnvironmentalDataByStation(station.cluster),
-                [],
-                `Environmental data for station ${stationId}`
-            ),
+            station.municipality_id === null
+                ? []
+                : withFallback(
+                      dataService.fetchFrostDataByMunicipality(station.municipality_id),
+                      [],
+                      `Frost data for station ${stationId}`
+                  ),
+            station.cluster === null
+                ? []
+                : withFallback(
+                      dataService.fetchEnvironmentalDataByStation(station.cluster),
+                      [],
+                      `Environmental data for station ${stationId}`
+                  ),
         ]);
 
         return {

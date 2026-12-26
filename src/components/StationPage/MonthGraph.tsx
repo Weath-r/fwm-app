@@ -1,4 +1,4 @@
-import { WeatherDataResponse, GraphVariables } from "@/types";
+import { MonthReading, GraphVariables } from "@/types";
 import { useState } from "react";
 import { dateValueOf } from "@/utils/dateManipulation";
 import { useT } from "@/i18n/client";
@@ -13,10 +13,10 @@ type OptionsProp = {
     value: GraphVariables;
 };
 
-function aggregatePerFourHoursData(weatherData: WeatherDataResponse[]) {
+function aggregatePerFourHoursData(weatherData: MonthReading[]) {
     if (weatherData.length === 0) return [];
 
-    const result: WeatherDataResponse[] = [];
+    const result: MonthReading[] = [];
     let lastPushed = weatherData[0];
     result.push(lastPushed);
 
@@ -32,7 +32,7 @@ function aggregatePerFourHoursData(weatherData: WeatherDataResponse[]) {
     return result;
 }
 
-export default function MonthGraph({ weatherData }: { weatherData: WeatherDataResponse[] }) {
+export default function MonthGraph({ weatherData }: { weatherData: MonthReading[] }) {
     const { i18n } = useT("weather_conditions");
     const { i18n: i18nCommon } = useT("common");
     const selectedLanguage = i18n.language;

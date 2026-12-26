@@ -1,9 +1,11 @@
 import { fetchStationPageData } from "../fetchStationPageData";
 import { DataService } from "@/services/DataService";
+import { fetchMonthReadings } from "@/services/readings";
 import { getClimatologyData } from "@/services/getClimatologyData";
 import { getStationConditions } from "@/services/getStationConditions";
 
 jest.mock("@/services/DataService");
+jest.mock("@/services/readings");
 jest.mock("@/services/getClimatologyData");
 jest.mock("@/services/getStationConditions");
 
@@ -13,7 +15,6 @@ const historicalData = [{ year: 2024, month: 1 }];
 const climateData = [{ mean_temperature: 12 }];
 
 const mockDataService = {
-    fetchWeatherDataByStationPaginated: jest.fn(),
     fetchStationHistoricalData: jest.fn(),
 };
 
@@ -26,7 +27,7 @@ describe("fetchStationPageData", () => {
         (DataService as jest.Mock).mockImplementation(() => mockDataService);
         (getStationConditions as jest.Mock).mockResolvedValue(conditions);
         (getClimatologyData as jest.Mock).mockResolvedValue(climateData);
-        mockDataService.fetchWeatherDataByStationPaginated.mockResolvedValue(monthReadings);
+        (fetchMonthReadings as jest.Mock).mockResolvedValue(monthReadings);
         mockDataService.fetchStationHistoricalData.mockResolvedValue(historicalData);
     });
 
@@ -51,7 +52,7 @@ describe("fetchStationPageData", () => {
     });
 
     it.each([
-        ["monthReadings", mockDataService.fetchWeatherDataByStationPaginated],
+        ["monthReadings", fetchMonthReadings as jest.Mock],
         ["historicalData", mockDataService.fetchStationHistoricalData],
         ["climateData", getClimatologyData as jest.Mock],
     ])("empties only %s when its request fails", async (section, request) => {

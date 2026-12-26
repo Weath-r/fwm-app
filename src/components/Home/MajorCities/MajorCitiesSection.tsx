@@ -36,12 +36,12 @@ function buildCityCard({
 }: BuildCityCardProps): CityWeatherCardProps {
     return {
         city: reading.name,
-        imageSrc: assetUrl(reading.headerImageId),
+        imageSrc: assetUrl(reading.headerImageId ?? ""),
         currentAssetId: reading.conditionIcon,
         currentDescription: reading.conditionText,
         currentTemp: Math.round(reading.temperature),
         windBeaufort: reading.windBeaufort,
-        rainMm: reading.rainMm ?? 0,
+        rainMm: reading.rainMm,
         forecast: buildForecastSlots(forecastRecord?.full_forecast, new Date()),
         href: `/${lng}/station/${reading.stationId}/${reading.urlSegment}`,
         environmentalConditions,
@@ -77,7 +77,7 @@ export default async function MajorCitiesSection({
     const environmentalDataResults = await Promise.all(
         cityReadings.map((reading, index) => {
             const clusterId = reading?.clusterId;
-            if (clusterId === undefined) {
+            if (clusterId === undefined || clusterId === null) {
                 return Promise.resolve(null);
             }
             return dataService.fetchEnvironmentalDataByStation(clusterId).catch((error) => {

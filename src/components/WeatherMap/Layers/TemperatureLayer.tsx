@@ -11,7 +11,7 @@ import {
     stationForecastErrors,
     temperatureGrid,
 } from "@/helpers/weatherMapForecast";
-import { DataService } from "@/services/DataService";
+import { fetchLatestReadings } from "@/services/readings";
 import { getTerrainHeights } from "@/services/getTerrainHeights";
 import { TemperatureColorList } from "@/constants/Colors";
 import { useForecastLayerStore } from "@/stores/forecastLayerStore";
@@ -105,8 +105,7 @@ export default function TemperatureLayer() {
             drawWithoutHeights();
         }, LOADING_WAIT_MS);
 
-        new DataService()
-            .fetchWeatherStationsWithData()
+        fetchLatestReadings()
             .then(setLatestRecords)
             .catch((error) => {
                 console.error("Station readings unavailable for the temperature layer:", error);

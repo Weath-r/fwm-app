@@ -1,6 +1,6 @@
 import {
     ClimateWeatherData,
-    WeatherDataResponse,
+    MonthReading,
     ForecastStructure,
     WeatherHistoricalData,
 } from "@/types";
@@ -17,7 +17,7 @@ import { useState } from "react";
 
 type StationPageMainContentProps = {
     stationForecast: ForecastStructure | null;
-    stationWeather: WeatherDataResponse[];
+    stationWeather: MonthReading[];
     stationClimate: ClimateWeatherData[];
     historicalData: WeatherHistoricalData[];
     stationName: string;

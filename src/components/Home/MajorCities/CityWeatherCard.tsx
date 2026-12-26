@@ -4,6 +4,7 @@ import Link from "next/link";
 import BaseWeatherIcon from "@/components/BaseComponents/BaseWeatherIcon";
 import { useT } from "@/i18n/client";
 import { Measurements } from "@/types/measurements";
+import { NO_VALUE } from "@/constants/display";
 import { ForecastSlot, StationEnvironmentalConditions } from "@/types";
 import SVGInline from "@/components/Common/SvgInline";
 import { AirQualityCalculateCategory, UVCalculateCategory } from "@/helpers/weatherCalculations";
@@ -15,8 +16,8 @@ export type CityWeatherCardProps = {
     currentAssetId: string;
     currentDescription: string;
     currentTemp: number;
-    windBeaufort: number;
-    rainMm: number;
+    windBeaufort: number | null;
+    rainMm: number | null;
     forecast: ForecastSlot[];
     href: string;
     environmentalConditions: StationEnvironmentalConditions;
@@ -85,7 +86,7 @@ export default function CityWeatherCard({
                 <div className="flex items-center justify-center gap-6">
                     <div className="text-center">
                         <p className="text-secondary text-sm font-bold leading-tight">
-                            {windBeaufort} {Measurements.BFT}
+                            {windBeaufort ?? NO_VALUE} {Measurements.BFT}
                         </p>
                         <p className="text-secondary/60 text-[10px] uppercase tracking-wider">
                             {t("wind")}
@@ -94,7 +95,7 @@ export default function CityWeatherCard({
                     <div className="w-px h-7 bg-secondary/20" />
                     <div className="text-center">
                         <p className="text-secondary text-sm font-bold leading-tight">
-                            {rainMm} {Measurements.MILLIMETER}
+                            {rainMm ?? NO_VALUE} {Measurements.MILLIMETER}
                         </p>
                         <p className="text-secondary/60 text-[10px] uppercase tracking-wider">
                             {t("rain")}

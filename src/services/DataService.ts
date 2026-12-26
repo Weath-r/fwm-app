@@ -1,12 +1,10 @@
 import {
     StationResponse,
-    WeatherDataResponse,
     WeatherWarnings,
     WarningHazard,
     WarningLevel,
     WarningsWithPages,
     WeatherForecastResponse,
-    FetchStationDataPaginated,
     Assets,
     FthiotidaForecast,
     ClimateWeatherData,
@@ -17,11 +15,10 @@ import {
     BlogCategory,
 } from "@/types";
 import type { ContactMessage } from "@/schemas/ContactMessage";
-import configuration from "@/app/appConfig";
+import { DataServiceError, requestDirectus } from "@/services/directus";
 import { z } from "zod";
 import {
     StationResponsesSchema,
-    // WeatherDataResponsesSchema,
     WarningsResponsesSchema,
     HazardLevelsResponsesSchema,
     WarningLevelsResponsesSchema,
@@ -45,25 +42,11 @@ type HandleResponseParams<T> = {
     endpoint: string;
 };
 
-export class DataServiceError extends Error {
-    constructor(
-        message: string,
-        public status?: number
-    ) {
-        super(message);
-        // Required because the ES5 target breaks the prototype chain when
-        // extending built-ins, which would make `instanceof` always false.
-        Object.setPrototypeOf(this, DataServiceError.prototype);
-        this.name = "DataServiceError";
-    }
-}
+export { DataServiceError };
 
 export class DataService {
-    private readonly baseUrl: string;
-
     private readonly ENDPOINTS = {
         WEATHER_STATIONS: "items/weather_stations",
-        WEATHER_DATA: "items/weather_data",
         WEATHER_DATA_HISTORICAL: "items/weather_data_aggregated_monthly",
         HISTORICAL_CLIMATOLOGICAL: "items/historical_climatological_data",
         WEATHER_WARNINGS: "items/weather_warnings",
@@ -80,47 +63,11 @@ export class DataService {
         MESSAGES: "items/messages",
     };
 
-    constructor() {
-        this.baseUrl = (configuration.baseUrl ?? "").replace(/\/$/, "");
-    }
-
-    // Single transport chokepoint. Returns the parsed JSON body; for Directus
-    // collection endpoints that body is the `{ data: [...] }` envelope, for the
-    // raw asset endpoint it is the asset payload itself.
-    //
-    // `next` opts a call into the Next.js Data Cache (revalidate window + tags).
-    // Omitted, the fetch is uncached — matching the previous Axios behaviour, so
-    // only callers that pass cache options are cached.
-    private request = async (
+    private request = (
         endpoint: string,
         next?: NextFetchRequestConfig,
         init?: Pick<RequestInit, "method" | "body">
-    ): Promise<any> => {
-        let response: Response;
-        try {
-            response = await fetch(`${this.baseUrl}/${endpoint}`, {
-                ...init,
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json",
-                },
-                next,
-            });
-        } catch (error) {
-            throw this.generateDataServiceError(error);
-        }
-        if (!response.ok) {
-            throw new DataServiceError(
-                `Request failed for ${endpoint}: ${response.statusText}`,
-                response.status
-            );
-        }
-        // Directus answers 204 when the role may create an item but not read it back.
-        if (response.status === 204) {
-            return null;
-        }
-        return response.json();
-    };
+    ): Promise<any> => requestDirectus(endpoint, { ...init, next });
 
     private fetchWithValidation = async <T>(
         endpoint: string,
@@ -166,91 +113,12 @@ export class DataService {
         );
     };
 
-    fetchWeatherStationsWithData = (): Promise<WeatherDataResponse[]> => {
-        const filter = this.buildWeatherStationsWithDataFilter();
-        return this.fetchWithValidation<WeatherDataResponse[]>(filter).then((data) => {
-            let result: WeatherDataResponse[] = [];
-            data.forEach((element: WeatherDataResponse) => {
-                const currentRecordIndex = result.findIndex(
-                    (res) => res.weather_station_id.id === element.weather_station_id.id
-                );
-                if (currentRecordIndex === -1) {
-                    result.push(element);
-                } else {
-                    const difference = result[currentRecordIndex].temperature - element.temperature;
-                    result[currentRecordIndex].temp_difference = Math.round(difference * 10) / 10;
-                }
-            });
-            result = result.sort((a, b) => {
-                return a.weather_station_id.name.localeCompare(b.weather_station_id.name);
-            });
-            return result;
-        });
-    };
-
     // Stations filter builders
     private buildStationsFilter = (): string => {
         const fields =
             "id,name,location,website_url&fields=accuweather_location.current_weather_description,accuweather_location.weather_condition_icon.asset,elevation,translations.languages_code,translations.name,weather_station_id.header_bg,weather_station_id.cluster";
         const filter = "filter[_and][0][_and][0][status][_eq]=published";
         return `${this.ENDPOINTS.WEATHER_STATIONS}?fields=${fields}&${filter}`;
-    };
-
-    private buildWeatherStationsWithDataFilter = (): string => {
-        const dateFilters = {
-            from: "$NOW(-1 hour)",
-            to: "$NOW",
-        };
-        const fields =
-            "date_created,temperature,barometer,humidity,percipitation,rainrate,windspd,winddir,weather_condition,weather_station_id.name,weather_station_id.id,weather_station_id.website_url,weather_station_id.prefecture_id.label,weather_station_id.prefecture_id.translations.languages_code,weather_station_id.prefecture_id.translations.name,weather_condition_icon,weather_station_id.translations.languages_code,weather_station_id.translations.name,weather_station_id.header_bg,weather_station_id.cluster,weather_station_id.location";
-        const filter = `filter[_and][0][_and][1][weather_station_id][status][_eq]=published&filter[_and][0][_and][0][date_created][_between][0]=${dateFilters.from}&filter[_and][0][_and][0][date_created][_between][1]=${dateFilters.to}&sort=-date_created`;
-        return `${this.ENDPOINTS.WEATHER_DATA}?${filter}&fields=${fields}`;
-    };
-
-    // ============================================
-    // WEATHER DATA DOMAIN
-    // ============================================
-    fetchWeatherDataByStation = (station_id: number): Promise<WeatherDataResponse[]> => {
-        const filter = this.buildWeatherDataByStationFilter(station_id);
-        return this.fetchWithValidation(filter);
-    };
-
-    fetchWeatherDataByStationPaginated = ({
-        station_id,
-        start_date,
-        end_date,
-        page = 1,
-        limit = 64,
-    }: FetchStationDataPaginated): Promise<WeatherDataResponse[]> => {
-        const filter = this.buildWeatherDataPaginatedFilter({
-            station_id,
-            start_date,
-            end_date,
-            page,
-            limit,
-        });
-        return this.fetchWithValidation(filter);
-    };
-
-    // Weather data filter builders
-    private buildWeatherDataByStationFilter = (station_id: number): string => {
-        const fields =
-            "date_created,temperature,barometer,humidity,percipitation,rainrate,windspd,winddir,weather_condition,weather_station_id.name,weather_station_id.id,weather_station_id.website_url,weather_station_id.prefecture_id.label,weather_station_id.prefecture_id.translations.languages_code,weather_station_id.prefecture_id.translations.name,weather_condition_icon,weather_station_id.elevation,weather_station_id.translations.languages_code,weather_station_id.translations.name,weather_station_id.climatology_location_id,weather_station_id.station_type.label,weather_station_id.station_type.value,weather_station_id.municipality_id,weather_station_id.location,weather_station_id.header_bg,weather_station_id.cluster";
-        const filter = `filter[_and][0][weather_station_id][id][_eq]=${station_id}&sort=-date_created&limit=1`;
-        return `${this.ENDPOINTS.WEATHER_DATA}?${filter}&fields=${fields}`;
-    };
-
-    private buildWeatherDataPaginatedFilter = ({
-        station_id,
-        start_date,
-        end_date,
-        page,
-        limit,
-    }: FetchStationDataPaginated): string => {
-        const fields =
-            "date_created,temperature,barometer,humidity,percipitation,rainrate,windspd,winddir,weather_condition,weather_station_id.name,weather_station_id.id,weather_station_id.website_url,weather_station_id.prefecture_id.label,weather_station_id.prefecture_id.translations.languages_code,weather_station_id.prefecture_id.translations.name,weather_condition_icon,weather_station_id.elevation,weather_station_id.translations.languages_code,weather_station_id.translations.name";
-        const filter = `filter[_and][0][weather_station_id][id][_eq]=${station_id}&sort=-date_created&fields=${fields}&filter[_and][0][_and][1][date_created][_lte]=${end_date}&filter[_and][0][_and][2][date_created][_gte]=${start_date}&page=${page}&limit=${limit}`;
-        return `${this.ENDPOINTS.WEATHER_DATA}?${filter}`;
     };
 
     // ============================================

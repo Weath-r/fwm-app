@@ -19,7 +19,7 @@ function toCardData(reading: StationReading, lng: string): StationCardData {
         conditionText: reading.conditionText,
         temperature: Math.round(reading.temperature),
         windBeaufort: reading.windBeaufort,
-        rainMm: reading.rainMm ?? 0,
+        rainMm: reading.rainMm,
         href: `/${lng}/station/${reading.stationId}/${reading.urlSegment}`,
     };
 }

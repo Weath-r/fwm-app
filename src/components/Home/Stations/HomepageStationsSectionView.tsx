@@ -4,6 +4,7 @@ import Link from "next/link";
 import BaseWeatherIcon from "@/components/BaseComponents/BaseWeatherIcon";
 import { useT } from "@/i18n/client";
 import { Measurements } from "@/types/measurements";
+import { NO_VALUE } from "@/constants/display";
 
 const INITIAL_COUNT = 8;
 
@@ -15,8 +16,8 @@ export type StationCardData = {
     conditionIcon: string;
     conditionText: string;
     temperature: number;
-    windBeaufort: number;
-    rainMm: number;
+    windBeaufort: number | null;
+    rainMm: number | null;
     href: string;
 };
 
@@ -53,11 +54,13 @@ function StationCard({ card }: { card: StationCardData }) {
             </p>
             <div className="border-t border-secondary/20 pt-2 flex items-center gap-3 mt-auto">
                 <span className="text-secondary/80 text-xs">
-                    <span className="font-semibold">{card.windBeaufort}</span> {Measurements.BFT}
+                    <span className="font-semibold">{card.windBeaufort ?? NO_VALUE}</span>{" "}
+                    {Measurements.BFT}
                 </span>
                 <span className="text-secondary/30">·</span>
                 <span className="text-secondary/80 text-xs">
-                    <span className="font-semibold">{card.rainMm}</span> {Measurements.MILLIMETER}
+                    <span className="font-semibold">{card.rainMm ?? NO_VALUE}</span>{" "}
+                    {Measurements.MILLIMETER}
                 </span>
             </div>
         </Link>

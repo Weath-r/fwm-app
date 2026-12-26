@@ -1,4 +1,4 @@
-import { WeatherDataResponse, GraphVariables } from "@/types";
+import { MonthReading, GraphVariables } from "@/types";
 import { useState } from "react";
 import { useT } from "@/i18n/client";
 import { manipulateGraphDataLastNDays } from "@/helpers/stationPage/getExtremeValues";
@@ -12,7 +12,7 @@ type OptionsProp = {
     value: GraphVariables;
 };
 
-export default function LastDayGraph({ weatherData }: { weatherData: WeatherDataResponse[] }) {
+export default function LastDayGraph({ weatherData }: { weatherData: MonthReading[] }) {
     const { i18n } = useT("weather_conditions");
     const selectedLanguage = i18n.language;
 

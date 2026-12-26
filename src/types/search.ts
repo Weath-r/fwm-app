@@ -3,8 +3,8 @@ import { FuseResult } from "fuse.js";
 export type StationSearchItem = {
     id: number;
     temperature: number;
-    windSpeed: number;
-    windDirection: number;
+    windSpeed: number | null;
+    windDirection: number | null;
     weatherConditionIcon: string;
     name_el: string;
     name_en: string;

@@ -1,13 +1,5 @@
 import { ForecastStructure, GraphVariablesSuffixes } from "@/types";
 
-export type FetchStationDataPaginated = {
-    station_id: number;
-    start_date: string;
-    end_date: string;
-    page?: number;
-    limit?: number;
-};
-
 export type StationPageCombinedGraph = {
     name: string;
     type: "area" | "spline" | "column";

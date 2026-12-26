@@ -1,4 +1,5 @@
 export * from "./WeatherData";
+export * from "./Readings";
 export * from "./WeatherStations";
 export * from "./WeatherWarnings";
 export * from "./ConfigurationSchemas";

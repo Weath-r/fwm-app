@@ -2,6 +2,7 @@
 import { StationReading, Measurements, WeatherConditions } from "@/types";
 import { useT } from "@/i18n/client";
 import SvgInline from "@/components/Common/SvgInline";
+import { NO_VALUE } from "@/constants/display";
 import { windDirectionCalc } from "@/helpers/weatherCalculations";
 
 type StationMetricsProps = {
@@ -22,11 +23,14 @@ export function StationModalBody({ variant = "page", reading }: Readonly<Station
     const { i18n } = useT("weather_conditions");
     const selectedLanguage = i18n.language;
     const translateCondition = i18n.getFixedT(selectedLanguage, "weather_conditions");
-    const windDirectionLabel = i18n.getFixedT(
-        selectedLanguage,
-        "weather_conditions",
-        "windDir"
-    )(windDirectionCalc(reading.windDirection));
+    const windDirectionLabel =
+        reading.windDirection === null
+            ? ""
+            : i18n.getFixedT(
+                  selectedLanguage,
+                  "weather_conditions",
+                  "windDir"
+              )(windDirectionCalc(reading.windDirection));
 
     const isPage = variant === "page";
 
@@ -34,10 +38,10 @@ export function StationModalBody({ variant = "page", reading }: Readonly<Station
         {
             key: "wind",
             icon: "/weather_icons/v2/wind.svg",
-            rotate: reading.windDirection,
+            rotate: reading.windDirection ?? undefined,
             value: reading.windSpeedKmh,
             unit: Measurements.SPEED,
-            label: `${windDirectionLabel} ${translateCondition(WeatherConditions.WIND.toLowerCase())}`,
+            label: `${windDirectionLabel} ${translateCondition(WeatherConditions.WIND.toLowerCase())}`.trim(),
         },
         {
             key: "humidity",
@@ -91,10 +95,12 @@ export function StationModalBody({ variant = "page", reading }: Readonly<Station
                         </span>
                     </span>
                     <span className="text-base font-extrabold text-primary">
-                        {metric.value}
-                        <span className="ml-0.5 text-[11px] font-semibold text-gray">
-                            {metric.unit}
-                        </span>
+                        {metric.value ?? NO_VALUE}
+                        {metric.value !== null && (
+                            <span className="ml-0.5 text-[11px] font-semibold text-gray">
+                                {metric.unit}
+                            </span>
+                        )}
                     </span>
                     <span className="text-center text-[10px] font-bold uppercase tracking-wide text-gray">
                         {metric.label}
