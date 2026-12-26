@@ -1,5 +1,5 @@
 "use client";
-import { StationEnvironmentalConditions, WeatherData } from "@/types";
+import { StationConditions } from "@/types";
 
 import { Dialog, DialogContent, DialogTrigger } from "@/components/Common/CommonDialog";
 import LiveWeatherConditionsPage from "@/components/LiveWeatherConditions/LiveWeatherConditionsPage";
@@ -16,14 +16,12 @@ type StationPageProps = {
         name: string;
         lng: string;
     };
-    weatherData: WeatherData[] | null;
-    environmentalConditions: StationEnvironmentalConditions | null;
+    conditions: StationConditions | null;
 };
 
 export default function LiveWeatherConditionsModalPage({
     params,
-    weatherData,
-    environmentalConditions,
+    conditions,
 }: StationPageProps) {
     const { i18n } = useT("stationModal");
     const { t: tStationUnavailable } = useT("stationUnavailable");
@@ -52,13 +50,10 @@ export default function LiveWeatherConditionsModalPage({
                     router.back();
                 }}
             >
-                {weatherData ? (
+                {conditions ? (
                     <LiveWeatherConditionsPage
                         params={params}
-                        weatherData={weatherData}
-                        environmentalConditions={
-                            environmentalConditions as StationEnvironmentalConditions
-                        }
+                        conditions={conditions}
                         variant="modal"
                     />
                 ) : (

@@ -113,8 +113,8 @@ flowchart TB
     subgraph serverSide["Server-rendered (per request / navigation)"]
         homeStations["Homepage · HomepageStationsSection (RSC)<br/>getLatestReadings — shared snapshot,<br/>Data Cache 60s"]
         majorCities["Homepage · MajorCitiesSection (RSC)<br/>same snapshot filtered by stationIds<br/>+ cached forecast getter × N (6h + tag)<br/>+ cached environmental getter × N (15min)"]
-        liveCond["live-weather-conditions page + map @modal<br/>FetchLiveWeatherStationData<br/>latest reading (limit 1) + forecast + frost + environmental"]
-        stationPage["station/[id] page<br/>fetchStationPageData<br/>latest reading + 1 month of readings (paginated)<br/>+ monthly aggregates + climatology + frost + environmental"]
+        liveCond["live-weather-conditions page + map @modal<br/>getStationConditions<br/>latest reading (limit 1) + forecast + frost + environmental"]
+        stationPage["station/[id] page<br/>fetchStationPageData<br/>getStationConditions + 1 month of readings (paginated)<br/>+ monthly aggregates + climatology"]
     end
 
     subgraph clientSide["Client-rendered (fetch on mount)"]
@@ -135,8 +135,12 @@ flowchart TB
 
 The homepage stations grid, major cities, `/stations` and search convert each raw record with
 `toStationReading` (`src/helpers/stationReading.ts`), which owns translated names, URL segment,
-Beaufort force and rain rounding. The station and live-conditions pages keep the raw shape and
-share only its name translation (`localiseStation`).
+Beaufort force and rain rounding.
+
+The station page, live-conditions page and map modal load through `getStationConditions`
+(`src/services/getStationConditions.ts`); the two share images use its smaller `getStationReading`.
+Both return `null` for an offline station (no reading within 24 hours). Only a failed latest-reading
+request fails the page: forecast, frost, UV/AQI and history degrade to empty and are logged.
 
 ### Consumer matrix
 
@@ -145,7 +149,7 @@ share only its name translation (`localiseStation`).
 | Homepage — stations grid | `HomepageStationsSection` (RSC) | server, cached 60s | `getLatestReadings` shared snapshot | page load (≤60s stale) |
 | Homepage — major cities | `MajorCitiesSection` (RSC) | server, cached | same snapshot filtered by `stationIds`; forecast/environmental via cached getters | page load (≤60s stale) |
 | `/stations` list | `StationsPage` (client) | browser, on mount | last 1h, all stations — still a direct uncached client fetch | mount only |
-| Live conditions page + map modal | `FetchLiveWeatherStationData` (server) | server, per navigation | latest reading, `limit=1` | navigation |
+| Live conditions page + map modal | `getStationConditions` (server) | server, per navigation | latest reading, `limit=1` | navigation |
 | `/station/[id]` | `fetchStationPageData` (server) | server, per navigation | latest + 1 month history | navigation |
 | Weather map markers | `StationsProvider` → `ClusterStationsLayer` | browser, on mount | **none** — AccuWeather condition from `weather_stations` | mount only |
 

@@ -1,5 +1,5 @@
 "use client";
-import { StationEnvironmentalConditions, WeatherData } from "@/types";
+import { StationConditions } from "@/types";
 import { StationModalHeading } from "@/components/LiveWeatherConditions/components/StationModalHeading";
 import { StationModalBody } from "@/components/LiveWeatherConditions/components/StationModalBody";
 import { StationWeatherForecastDetails } from "./StationWeatherForecastDetails";
@@ -7,7 +7,6 @@ import StationLink from "@/components/Common/StationLink";
 
 import { useConfigurationStore } from "@/stores/configurationStore";
 import { useT } from "@/i18n/client";
-import { stationUrlSegment } from "@/helpers/stationUrlSegment";
 
 type StationPageProps = {
     params: {
@@ -15,15 +14,13 @@ type StationPageProps = {
         name: string;
         lng: string;
     };
-    weatherData: WeatherData[];
-    environmentalConditions: StationEnvironmentalConditions;
+    conditions: StationConditions;
     variant?: "page" | "modal";
 };
 
 export default function LiveWeatherConditionsPage({
-    weatherData,
+    conditions,
     params,
-    environmentalConditions,
     variant = "page",
 }: StationPageProps) {
     const { featureFlags } = useConfigurationStore();
@@ -31,39 +28,30 @@ export default function LiveWeatherConditionsPage({
     const { i18n } = useT("stationModal");
     const selectedLanguage = i18n.language;
     const isPage = variant === "page";
-    const fullForecastData = {
-        forecast: weatherData[0].full_forecast || null,
-        station: weatherData[0].station.name,
-    };
+    const { reading } = conditions;
 
-    return weatherData.map((elem: WeatherData) => {
-        return (
-            <div
-                className={`relative flex flex-col ${isPage ? "h-full" : ""}`}
-                key={elem.station.id}
-            >
-                <StationModalHeading
-                    {...elem}
-                    environmentalConditions={environmentalConditions}
-                    variant={variant}
-                    language={params.lng}
-                />
-                <StationModalBody {...elem} variant={variant} />
-                <StationWeatherForecastDetails {...fullForecastData} variant={variant} />
-                {isFullStationPageEnabled && (
-                    <div className="flex justify-center px-4 pb-6 pt-1">
-                        <StationLink
-                            stationId={elem.station.id}
-                            urlSegment={stationUrlSegment(elem.station)}
-                            pageName="station"
-                            lang={selectedLanguage}
-                            className="text-sm font-bold uppercase text-primary"
-                        >
-                            {i18n.getFixedT(selectedLanguage, "stationModal")("moreDetails")}
-                        </StationLink>
-                    </div>
-                )}
-            </div>
-        );
-    });
+    return (
+        <div className={`relative flex flex-col ${isPage ? "h-full" : ""}`}>
+            <StationModalHeading conditions={conditions} variant={variant} language={params.lng} />
+            <StationModalBody reading={reading} variant={variant} />
+            <StationWeatherForecastDetails
+                forecast={conditions.forecast}
+                station={reading.name}
+                variant={variant}
+            />
+            {isFullStationPageEnabled && (
+                <div className="flex justify-center px-4 pb-6 pt-1">
+                    <StationLink
+                        stationId={reading.stationId}
+                        urlSegment={reading.urlSegment}
+                        pageName="station"
+                        lang={selectedLanguage}
+                        className="text-sm font-bold uppercase text-primary"
+                    >
+                        {i18n.getFixedT(selectedLanguage, "stationModal")("moreDetails")}
+                    </StationLink>
+                </div>
+            )}
+        </div>
+    );
 }

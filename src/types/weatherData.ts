@@ -1,5 +1,3 @@
-import { ForecastStructure } from "./weatherForecast";
-
 type CommonWeatherData = {
     temperature: number;
     humidity: number;
@@ -30,15 +28,6 @@ export type WeatherStation = {
     };
     header_bg: string;
     cluster: number;
-};
-
-export type WeatherData = CommonWeatherData & {
-    dateCreated: string;
-    station: WeatherStation;
-    assetId: string;
-    weatherDescription: string;
-    full_forecast: ForecastStructure | null;
-    frost_data?: FrostData | null;
 };
 
 type StationPerfecture = {

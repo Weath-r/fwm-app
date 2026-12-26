@@ -1,6 +1,6 @@
 import { CurrentWeatherShareableCard } from "@/components/ShareableCards/CurrentWeatherShareableCard";
 import { StationUnavailableShareableCard } from "@/components/ShareableCards/StationUnavailableShareableCard";
-import { FetchLiveWeatherStationData } from "@/components/LiveWeatherConditions/helpers/fetchWeatherData";
+import { getStationReading } from "@/services/getStationConditions";
 import { getT } from "@/i18n";
 
 export const size = { width: 1200, height: 630 };
@@ -16,25 +16,19 @@ export default async function Image({ params }: Props) {
     const { i18n } = await getT("shareableCards", { keyPrefix: "currentWeather" });
     i18n.changeLanguage(lng);
 
-    const { weatherData } = await FetchLiveWeatherStationData({
-        lng,
-        stationId: +id,
-        isForecastEnabled: false,
-    });
+    const reading = await getStationReading(lng, +id);
 
-    if (!weatherData) {
+    if (!reading) {
         return StationUnavailableShareableCard(lng);
     }
 
-    const data = weatherData[0];
-
     return CurrentWeatherShareableCard({
-        stationName: data.station.name,
-        weatherDescription: data.weatherDescription,
-        temperature: data.temperature,
-        humidity: data.humidity,
-        precipitation: data.percipitation,
-        windSpeed: data.windspd,
-        weatherIcon: data.assetId,
+        stationName: reading.name,
+        weatherDescription: reading.conditionText,
+        temperature: reading.temperature,
+        humidity: reading.humidity,
+        precipitation: reading.rainMm ?? 0,
+        windSpeed: reading.windSpeedKmh,
+        weatherIcon: reading.conditionIcon,
     });
 }

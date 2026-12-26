@@ -6,7 +6,7 @@ import {
     stationNameFromUrlSegment,
     stationUrlSegment,
 } from "@/helpers/stationUrlSegment";
-import { getCachedLiveWeatherStationData } from "@/components/LiveWeatherConditions/helpers/fetchWeatherData";
+import { getStationConditions } from "@/services/getStationConditions";
 import { getConfiguration } from "@/services/getConfiguration";
 import StationStructuredData from "@/components/Seo/StationStructuredData";
 import StationUnavailable from "@/components/StationUnavailable/StationUnavailable";
@@ -25,12 +25,8 @@ export async function generateMetadata(props: LiveWeatherConditionsProps) {
     const { t, i18n } = await getT("pages");
     const featureFlags = await getConfiguration();
     const isForecastEnabled = featureFlags.forecasts.modalForecast || false;
-    const { weatherData } = await getCachedLiveWeatherStationData(
-        params.lng,
-        +params.id,
-        isForecastEnabled
-    );
-    const station = weatherData?.[0]?.station;
+    const conditions = await getStationConditions(params.lng, +params.id, isForecastEnabled);
+    const station = conditions?.station;
     const stationName = station?.name ?? stationNameFromUrlSegment(params.name);
     const urlSegment = station ? stationUrlSegment(station) : params.name;
 
@@ -79,7 +75,7 @@ export async function generateMetadata(props: LiveWeatherConditionsProps) {
             title: t("stationIndividual.title", { station: stationName }),
             description: t("stationIndividual.description", { station: stationName }),
         },
-        ...(!weatherData && { robots: { index: false, follow: false } }),
+        ...(!conditions && { robots: { index: false, follow: false } }),
     };
 }
 
@@ -89,15 +85,14 @@ export default async function StationPageView(props: LiveWeatherConditionsProps)
     const isForecastEnabled = featureFlags.forecasts.modalForecast || false;
     const { lng, id } = params;
 
-    const result = await getCachedLiveWeatherStationData(lng, +id, isForecastEnabled);
+    const conditions = await getStationConditions(lng, +id, isForecastEnabled);
 
-    if (!result.weatherData) {
+    if (!conditions) {
         const { t } = await getT("stationUnavailable");
         return <StationUnavailable lng={lng} t={t} variant="page" />;
     }
 
-    const { weatherData, environmentalConditions } = result;
-    const station = weatherData[0].station;
+    const { station } = conditions;
     const canonicalUrlSegment = stationUrlSegment(station);
     if (!isCanonicalStationUrlSegment(params.name, station)) {
         permanentRedirect(`/${lng}/live-weather-conditions/${id}/${canonicalUrlSegment}`);
@@ -114,8 +109,7 @@ export default async function StationPageView(props: LiveWeatherConditionsProps)
             />
             <ClientPageLiveWeatherConditions
                 params={params}
-                weatherData={weatherData}
-                environmentalConditions={environmentalConditions}
+                conditions={conditions}
             ></ClientPageLiveWeatherConditions>
         </>
     );

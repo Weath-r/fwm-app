@@ -135,8 +135,7 @@ src/
 │   │   ├── StationWeatherForecastDetails.tsx
 │   │   ├── buttons/CloseModalButton.tsx
 │   │   ├── components/                     # StationModalHeading, StationModalBody, FrostWarning, HeroBackground, forecast/
-│   │   ├── loading/LoadingScreenModal.tsx
-│   │   └── helpers/fetchWeatherData.ts     # Server-side data loader (React cache())
+│   │   └── loading/LoadingScreenModal.tsx
 │   ├── StationPage/
 │   │   ├── StationPage.tsx / LastDayGraph.tsx / MonthGraph.tsx
 │   │   ├── helpers/fetchStationPageData.ts # Server-side data loader (React cache())
@@ -168,6 +167,7 @@ src/
 │   ├── getWeatherStations.ts               # Cached server getters: fetch + revalidate window + tag
 │   ├── getConfiguration.ts                 # Feature flags, shared across requests
 │   ├── getLatestReadings.ts                # Shared 60s snapshot of latest weather_data per station
+│   ├── getStationConditions.ts             # Latest reading + forecast + frost + UV/AQI; null when offline (>24h)
 │   ├── getForecastByStation.ts             # Per-station forecast, 6h TTL + forecasts tag
 │   ├── getEnvironmentalData.ts             # Per-cluster AQI/UV, 15min TTL (no tag)
 │   ├── getClimatologyData.ts / getWeatherHazards.ts / getWarningLevels.ts
@@ -177,7 +177,7 @@ src/
 │   ├── HistoricalDataSchema.ts / ConfigurationSchemas.ts
 │   ├── WeatherWarnings.ts / EnvironmentalData.ts / AssetsDirectus.ts
 ├── types/                                  # TypeScript types and enums
-│   ├── index.ts, general.ts, weatherData.ts, weatherForecast.ts, stations.ts, stationReading.ts,
+│   ├── index.ts, general.ts, weatherData.ts, weatherForecast.ts, stations.ts, stationReading.ts, stationConditions.ts,
 │   ├── stationPage.ts, measurements.ts, gisTypes.ts, mapSettings.ts,
 │   ├── climateWeatherData.ts, FthiotidaForecasts.ts, warnings.ts, assets.ts,
 │   ├── loading_messages.ts, leaflet.velocity.d.ts
@@ -186,6 +186,7 @@ src/
 ├── helpers/                                # Domain-specific business logic
 │   ├── general.tsx, internationalization.tsx, stationUrlSegment.ts, stationRoutes.ts,
 │   ├── stationReading.ts                   # Raw weather_data record → localised StationReading (see docs/GLOSSARY.md)
+│   ├── general/withFallback.ts             # Logs a failed optional request and returns its fallback
 │   ├── weatherCalculations.ts, graphHelpers.tsx, assetsHandling.tsx,
 │   ├── animations.tsx, fthiotidaForecastLocations.tsx
 │   ├── liveWeather/                        # heroBackdrop.ts, heroMood.ts
@@ -245,10 +246,11 @@ src/
 - **Server data layer:** reads that benefit from caching go through `src/services/get*.ts` getters, which pass Next.js Data Cache options (`revalidate` + tag) into `DataService`. Tags are registered centrally in `services/cacheTags.ts`; `/api/revalidate?tag=…` (Bearer-secret-gated, called by Directus Flows) invalidates on demand. Calls without cache options are uncached
 - **Cache invalidation rule of thumb:** tag what's written in discrete batches (forecasts, config, stations metadata), TTL what changes on a rolling cadence (`getLatestReadings` 60s, `getEnvironmentalData` 15min), never tag what's written continuously (`weather_data` inserts). Homepage sections and server page loaders consume the shared `getLatestReadings` snapshot instead of querying `weather_data` per station; `/stations` (client) still fetches directly
 - **Homepage section pattern:** each section is a server component that fetches (`*Section.tsx`), renders through a presentational client component (`*SectionView.tsx`), and streams behind `Suspense` with a `*Skeleton.tsx` fallback
-- Server-side page data loaders (`fetchStationPageData`, `fetchWeatherData`) are wrapped in React `cache()` for per-request dedupe
+- Server-side page data loaders (`getStationConditions`, `fetchStationPageData`) are wrapped in React `cache()` for per-request dedupe
 - Zustand stores for UI/map state; React providers for heavier shared state. `configurationStore` feature flags come from `getConfiguration` via `ConfigStoreHydrator`
 - Translations live in `src/i18n/locales/{en,el}/*.json`; namespaces are loaded on-demand by filename — adding a new `*.json` file is sufficient, no config change needed
 - **Station readings:** lists that show `weather_data` convert each record with `toStationReading(record, lng)` from `src/helpers/stationReading.ts`; do not look up translations, wind force or rain rounding in components. `kmhToBeaufort` is the only Beaufort conversion
+- **Station conditions:** station pages, the map modal and share images load through `getStationConditions` / `getStationReading`, which return `null` for an offline station (no reading within 24 hours). Only the latest reading may fail a page; wrap every optional request in `withFallback`
 - **Units:** always use the `Measurements` enum from `src/types/measurements.ts` for unit strings (`°C`, `Bft`, `mm`, `hPa`, `%`, etc.) — never hardcode them inline
 - **Weather condition labels** (Wind, Rain, Temperature, etc.): use `useT("weather_conditions")` — translations already exist in both locales
 
@@ -292,3 +294,4 @@ TURNSTILE_SECRET_KEY=
 ## General rules
 
 - Minimize the usage of comments only when is really necessary
+- Never commit or push git changes in this repo. Leave changes in the working tree for the user to review and commit

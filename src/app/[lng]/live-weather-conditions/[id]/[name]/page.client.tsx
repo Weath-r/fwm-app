@@ -1,7 +1,7 @@
 "use client";
 import LiveWeatherConditionsPage from "@/components/LiveWeatherConditions/LiveWeatherConditionsPage";
 
-import { StationEnvironmentalConditions, WeatherData } from "@/types";
+import { StationConditions } from "@/types";
 
 type LiveWeatherConditionsProps = {
     params: {
@@ -9,24 +9,15 @@ type LiveWeatherConditionsProps = {
         name: string;
         lng: string;
     };
-    weatherData: WeatherData[];
-    environmentalConditions: StationEnvironmentalConditions;
+    conditions: StationConditions;
 };
 
-export default function StationPageView({
-    params,
-    weatherData,
-    environmentalConditions,
-}: LiveWeatherConditionsProps) {
+export default function StationPageView({ params, conditions }: LiveWeatherConditionsProps) {
     return (
         <main className="flex flex-1 flex-col">
             <div className="mx-2 md:container md:mx-auto">
                 <div className="my-4 w-full overflow-hidden rounded-xl bg-white drop-shadow-md">
-                    <LiveWeatherConditionsPage
-                        params={params}
-                        weatherData={weatherData}
-                        environmentalConditions={environmentalConditions}
-                    />
+                    <LiveWeatherConditionsPage params={params} conditions={conditions} />
                 </div>
             </div>
         </main>

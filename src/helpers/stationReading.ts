@@ -39,6 +39,7 @@ export const toStationReading = (record: WeatherDataResponse, lng: string): Stat
         temperature: record.temperature,
         temperatureChange: record.temp_difference,
         humidity: record.humidity,
+        pressure: record.barometer,
         rainMm:
             typeof record.percipitation === "number"
                 ? roundToOneDecimal(record.percipitation)
