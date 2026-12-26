@@ -15,6 +15,7 @@ interface VelocityLayerOptions {
     opacity?: number;
     colorScale?: string[];
     lineWidth?: number;
+    particleMultiplier?: number;
     paneName?: string;
 }
 

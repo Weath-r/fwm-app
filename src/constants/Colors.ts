@@ -69,6 +69,16 @@ export const TemperatureColorList = [
     "#E60000", // 45
 ];
 
+// Dark on purpose: the lines must stay visible over every temperature colour on the map.
+export const WindColorList = [
+    "#0F2C3E", // 0-5 km/h
+    "#0A2860", // 5-16
+    "#2C1264", // 16-27
+    "#54074F", // 27-38
+    "#66062A", // 38-49
+    "#730000", // 49+
+];
+
 export const UVColorList = {
     [UVCategory.low]: "#3DB36A",
     [UVCategory.moderate]: "#E0A800",
