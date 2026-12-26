@@ -103,7 +103,7 @@ never tag what's written continuously (`weather_data` inserts — that's the web
 
 ## 3. `weather_data` flow — the detail that matters for the websocket decision
 
-Five surfaces consume `items/weather_data`. None of them poll; freshness is bound to
+Six surfaces consume `items/weather_data`. None of them poll; freshness is bound to
 page load / navigation.
 
 ```mermaid
@@ -121,9 +121,9 @@ flowchart TB
         stationsList["stations page · StationsPage (client)<br/>fetchWeatherStationsWithData<br/>same last-1h ALL-stations query as homepage"]
     end
 
-    subgraph notWD["Weather map — does NOT read weather_data today"]
+    subgraph notWD["Weather map (client) — only the temperature layer reads weather_data"]
         mapMarkers["Station markers ← StationsProvider<br/>weather_stations metadata + AccuWeather condition/icon"]
-        fcLayers["Temperature/Wind layers ← forecast JSON assets<br/>(kriging + leaflet-velocity), not station readings"]
+        fcLayers["Wind layer ← forecast JSON assets (leaflet-velocity)<br/>Temperature layer ← forecast JSON assets + terrain heights<br/>+ last-1h station readings (kriged errors)"]
     end
 
     wd --> homeStations
@@ -131,6 +131,7 @@ flowchart TB
     wd --> liveCond
     wd --> stationPage
     wd --> stationsList
+    wd --> fcLayers
 ```
 
 The homepage stations grid, major cities, `/stations` and search convert each raw record with
@@ -151,6 +152,7 @@ request fails the page: forecast, frost, UV/AQI and history degrade to empty and
 | `/stations` list | `StationsPage` (client) | browser, on mount | last 1h, all stations — still a direct uncached client fetch | mount only |
 | Live conditions page + map modal | `getStationConditions` (server) | server, per navigation | latest reading, `limit=1` | navigation |
 | `/station/[id]` | `fetchStationPageData` (server) | server, per navigation | latest + 1 month history | navigation |
+| Weather map temperature layer | `TemperatureLayer` (client) | browser, on mount | last 1h, all stations — direct uncached client fetch, kriged into station errors | mount only |
 | Weather map markers | `StationsProvider` → `ClusterStationsLayer` | browser, on mount | **none** — AccuWeather condition from `weather_stations` | mount only |
 
 ## 4. Observed inefficiencies (the "bloat")

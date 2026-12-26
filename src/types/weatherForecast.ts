@@ -12,10 +12,16 @@ import {
     ForecastPeriod,
 } from "./enums/weatherForecastEnums";
 
-type GfsForecastObject = {
+export type GfsForecastObject = {
     data: number[];
     header: {
-        category: string;
+        lo1: number;
+        la1: number;
+        la2: number;
+        dx: number;
+        dy: number;
+        nx: number;
+        ny: number;
     };
 };
 
@@ -91,13 +97,6 @@ export type ForecastStructure = {
 export type WeatherForecastResponse = {
     station_id: number;
     full_forecast: ForecastStructure;
-};
-
-export type TemperatureLayerData = {
-    lat: number;
-    lng: number;
-    temp: number;
-    elevation: number;
 };
 
 export type ElevationKnownPoints = {

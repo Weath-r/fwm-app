@@ -1,8 +1,6 @@
 import {
     haversineDistance,
     interpolateElevation,
-    applyAltitudeCorrection,
-    createElevationVariogram,
     predictKriging,
     trainKriging,
 } from "../gisUtils";
@@ -131,103 +129,6 @@ describe("gisUtils", () => {
             const result = interpolateElevation(37.1, 23.1, knownPoints);
 
             expect(typeof result).toBe("number");
-        });
-    });
-
-    describe("applyAltitudeCorrection", () => {
-        it("should reduce temperature with increasing elevation", () => {
-            const seaLevelTemp = 20; // 20°C at sea level
-            const correctedTemp = applyAltitudeCorrection(seaLevelTemp, 1000, 0);
-
-            expect(correctedTemp).toBeLessThan(seaLevelTemp);
-        });
-
-        it("should use standard lapse rate of 0.0065 °C/m", () => {
-            const temp = 25;
-            const elevation = 1000; // 1000 meters
-
-            const result = applyAltitudeCorrection(temp, elevation, 0);
-            const expected = 25 - 0.0065 * (1000 - 0);
-
-            expect(result).toBeCloseTo(expected, 5);
-        });
-
-        it("should handle base elevation parameter", () => {
-            const temp = 25;
-            const currentElevation = 2000;
-            const baseElevation = 1000;
-
-            const result = applyAltitudeCorrection(temp, currentElevation, baseElevation);
-            const expected = 25 - 0.0065 * (2000 - 1000);
-
-            expect(result).toBeCloseTo(expected, 5);
-        });
-
-        it("should handle negative elevation difference", () => {
-            const temp = 10;
-            const result = applyAltitudeCorrection(temp, 500, 1000); // Going down
-
-            expect(result).toBeGreaterThan(temp);
-        });
-
-        it("should return temperature when elevation is zero", () => {
-            const temp = 20;
-            const result = applyAltitudeCorrection(temp, 0, 0);
-
-            expect(result).toBe(temp);
-        });
-
-        it("should handle high elevations", () => {
-            const temp = 30;
-            const result = applyAltitudeCorrection(temp, 5000, 0); // Mt. Kilimanjaro
-
-            expect(result).toBeLessThan(temp);
-        });
-    });
-
-    describe("createElevationVariogram", () => {
-        it("should call kriging.train with correct parameters", () => {
-            (kriging.train as jest.Mock).mockReturnValue(mockVariogram);
-
-            const locations: ElevationKnownPoints[] = [
-                { lat: 37.0, lng: 23.0, elevation: 100 },
-                { lat: 38.0, lng: 24.0, elevation: 200 },
-            ];
-
-            const result = createElevationVariogram(locations);
-
-            expect(kriging.train).toHaveBeenCalledWith(
-                [100, 200],
-                [23.0, 24.0],
-                [37.0, 38.0],
-                "exponential",
-                0,
-                25
-            );
-            expect(result).toEqual(mockVariogram);
-        });
-
-        it("should extract and pass arrays correctly", () => {
-            (kriging.train as jest.Mock).mockReturnValue({});
-
-            const locations: ElevationKnownPoints[] = [
-                { lat: 37.5, lng: 23.5, elevation: 150 },
-                { lat: 37.0, lng: 23.0, elevation: 100 },
-            ];
-
-            createElevationVariogram(locations);
-
-            // Verify the function was called with correct parameters
-            expect(kriging.train).toHaveBeenCalled();
-            const callArgs = (kriging.train as jest.Mock).mock.calls[0];
-
-            // Verify each array parameter
-            expect(callArgs[0]).toEqual([150, 100]); // Elevations
-            expect(callArgs[1]).toEqual([23.5, 23.0]); // Longitudes
-            expect(callArgs[2]).toEqual([37.5, 37.0]); // Latitudes
-            expect(callArgs[3]).toBe("exponential");
-            expect(callArgs[4]).toBe(0);
-            expect(callArgs[5]).toBe(25);
         });
     });
 

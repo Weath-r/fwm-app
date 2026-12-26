@@ -169,6 +169,7 @@ src/
 │   ├── getStationConditions.ts             # Latest reading + forecast + frost + UV/AQI; null when offline (>24h)
 │   ├── getForecastByStation.ts             # Per-station forecast, 6h TTL + forecasts tag
 │   ├── getEnvironmentalData.ts             # Per-cluster AQI/UV, 15min TTL (no tag)
+│   ├── getTerrainHeights.ts                # Real and GFS model heights of Central Greece (public/assets/weather-map/heights.bin)
 │   ├── getClimatologyData.ts / getWeatherHazards.ts / getWarningLevels.ts
 ├── schemas/                                # Zod schemas for all API responses
 │   ├── index.ts
@@ -188,6 +189,7 @@ src/
 │   ├── general/withFallback.ts             # Logs a failed optional request and returns its fallback
 │   ├── weatherCalculations.ts, graphHelpers.tsx, assetsHandling.tsx,
 │   ├── animations.tsx, fthiotidaForecastLocations.tsx
+│   ├── weatherMapForecast.ts               # Weather map maths: forecast hours, temperature grid, height effect, station errors
 │   ├── warnings/activeWarnings.ts          # localiseWarning, groupActiveWarningsByRegion (weather map)
 │   ├── liveWeather/                        # heroBackdrop.ts, heroMood.ts
 │   ├── seo/structuredData.ts
@@ -195,7 +197,7 @@ src/
 │   └── forecastSignals/                    # calculateForecastSignalsText + per-signal calculations
 ├── utils/                                  # Generic utilities (date, math, GIS, units, colors)
 │   ├── mathUtils.ts, dateTimeUtils.ts, dateManipulation.ts, localStorage.ts,
-│   ├── d3Utils.ts, weatherConvertUnits.ts, weatherDataFormatUtils.ts,
+│   ├── weatherConvertUnits.ts, weatherDataFormatUtils.ts,
 │   └── colorManipulation.ts, gisUtils.ts, transformTranslations.ts
 ├── providers/                              # React context providers
 │   ├── clientProvider.tsx
@@ -287,7 +289,7 @@ TURNSTILE_SECRET_KEY=
 
 - **API boundary:** `DataService` → native `fetch` → Zod parse → typed result or `DataServiceError`; Directus REST is the only backend (`items/*` collections, `files`, `assets`)
 - **Routing:** `src/app/[lng]/` — every page is under a language segment; `src/proxy.ts` handles language detection/redirects and 308-redirects station URLs to their canonical name segment (English translation, via `stationUrlName`; build every station link with it or `StationLink` + `canonicalStationName`). Exceptions with their own root layout, excluded from the proxy matcher: `blog/` and `embed/`
-- **Map layers:** Leaflet for standard tiles + velocity (wind), MapLibre for vector tiles; temperature/wind layers render forecast JSON assets (kriging + leaflet-velocity), station markers show metadata from `StationsProvider`
+- **Map layers:** Leaflet for standard tiles + velocity (wind), MapLibre for vector tiles; temperature/wind layers render forecast JSON assets (canvas + leaflet-velocity). The temperature layer adds the height effect (`getTerrainHeights`) and kriged station errors, see `docs/GLOSSARY.md`; without readings or heights it falls back to the plain forecast, station markers show metadata from `StationsProvider`
 - **SEO:** JSON-LD via `components/Seo/`, per-page `opengraph-image.tsx`, share cards via `/api/[lng]/share-card`
 - **Releases:** `pnpm release:patch/minor/major` (standard-version, updates CHANGELOG.md)
 - **Docker:** `prod.Dockerfile` for production container builds

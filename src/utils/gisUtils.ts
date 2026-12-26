@@ -29,20 +29,6 @@ export const interpolateElevation = (lat:number, lon:number, knownPoints: Elevat
     return numerator / denominator;
 };
 
-export const applyAltitudeCorrection = (temp: number, elevation:number, baseElevation = 0):number => {
-    const lapseRate = 0.0065; // Temperature lapse rate in °C/m
-    return temp - lapseRate * (elevation - baseElevation);
-};
-
-export const createElevationVariogram = (locations: ElevationKnownPoints[]): Variogram => {
-    return kriging.train(
-        locations.map(point => point.elevation),
-        locations.map(point => point.lng),
-        locations.map(point => point.lat),
-        "exponential", 0, 25
-    );
-};
-
 export const predictKriging = ({ x, y, variogram }: { 
     x: number; 
     y: number;
