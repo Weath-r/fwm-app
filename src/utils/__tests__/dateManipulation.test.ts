@@ -3,7 +3,6 @@ import {
     isWithinFutureNDays,
     isTheSame,
     dateValueOf,
-    addTimeToDate,
 } from "../dateManipulation";
 
 describe("dateManipulation", () => {
@@ -148,56 +147,6 @@ describe("dateManipulation", () => {
             const result2 = dateValueOf(date.toISOString());
 
             expect(result1).toBe(result2);
-        });
-    });
-
-    describe("addTimeToDate", () => {
-        it("should add days to a date", () => {
-            const inputDate = "2024-03-29T12:00:00Z";
-            const result = addTimeToDate({ inputDate, numberAdd: 5, type: "day" });
-
-            expect(typeof result).toBe("string");
-            // Result should be a valid ISO string
-            expect(new Date(result).getTime()).toBeGreaterThan(new Date(inputDate).getTime());
-        });
-
-        it("should add hours to a date", () => {
-            const inputDate = "2024-03-29T12:00:00Z";
-            const result = addTimeToDate({ inputDate, numberAdd: 3, type: "hour" });
-
-            expect(typeof result).toBe("string");
-            expect(new Date(result).getTime()).toBeGreaterThan(new Date(inputDate).getTime());
-        });
-
-        it("should add months to a date", () => {
-            const inputDate = "2024-03-29T12:00:00Z";
-            const result = addTimeToDate({ inputDate, numberAdd: 2, type: "month" });
-
-            expect(typeof result).toBe("string");
-        });
-
-        it("should handle negative numbers (subtract)", () => {
-            const inputDate = "2024-03-29T12:00:00Z";
-            const result = addTimeToDate({ inputDate, numberAdd: -5, type: "day" });
-
-            expect(typeof result).toBe("string");
-            expect(new Date(result).getTime()).toBeLessThan(new Date(inputDate).getTime());
-        });
-
-        it("should return a formatted date string", () => {
-            const inputDate = "2024-03-29T12:00:00Z";
-            const result = addTimeToDate({ inputDate, numberAdd: 1, type: "day" });
-
-            // Should be a valid date string
-            expect(() => new Date(result).toISOString()).not.toThrow();
-        });
-
-        it("should handle Date object input", () => {
-            const inputDate = new Date("2024-03-29T12:00:00Z");
-            const result = addTimeToDate({ inputDate, numberAdd: 2, type: "day" });
-
-            expect(typeof result).toBe("string");
-            expect(new Date(result).getTime()).toBeGreaterThan(inputDate.getTime());
         });
     });
 });

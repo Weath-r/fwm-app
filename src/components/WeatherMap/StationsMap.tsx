@@ -95,7 +95,7 @@ export default function StationsMap() {
         >
             <ClusterStationsLayer markers={markers}></ClusterStationsLayer>
             <MapWarningsGeojsonGroup groupedWarnings={warnings}></MapWarningsGeojsonGroup>
-            {stations.length > 1 && <TemperatureLayer stationsList={stations}></TemperatureLayer>}
+            <TemperatureLayer></TemperatureLayer>
             <WindLayer></WindLayer>
         </BaseMap>
     );

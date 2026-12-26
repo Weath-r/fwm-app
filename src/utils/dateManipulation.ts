@@ -27,24 +27,3 @@ export const isTheSame = ({ firstDate, secondDate }: IsSameDate): boolean => {
 };
 
 export const dateValueOf = (inputDate : Date | string) : number => dayjs(inputDate).valueOf();
-
-export const addTimeToDate = ({
-    inputDate,
-    numberAdd,
-    type,
-}: {
-    inputDate: string | Date;
-    numberAdd: number;
-    type: dayjs.ManipulateType;
-}): string => {
-    const date = dayjs(inputDate);
-    const timezoneDifference = getTimezoneDifferenceFromUTC();
-    return date.add(numberAdd + timezoneDifference, type).format();
-};
-
-function getTimezoneDifferenceFromUTC():number {
-    const date = new Date();
-    const timezoneOffsetInMinutes = date.getTimezoneOffset();
-    const timezoneOffsetInHours = -timezoneOffsetInMinutes / 60;
-    return timezoneOffsetInHours;
-}

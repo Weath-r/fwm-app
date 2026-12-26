@@ -182,7 +182,7 @@
     </table>
 
     <h2>3 · weather_data flow</h2>
-    <p>Five surfaces consume <code>items/weather_data</code>. None of them poll — freshness is
+    <p>Six surfaces consume <code>items/weather_data</code>. None of them poll — freshness is
     bound to page load / navigation. The weather map does <em>not</em> read weather_data today.</p>
     <div class="diagram-card" data-diagram="wdflow"></div>
 
@@ -202,6 +202,7 @@
         <tr><td>/stations list</td><td><code>StationsPage</code> (client)</td><td>browser, on mount</td><td>last-1h all-stations scan — still a direct uncached client fetch</td><td>mount only</td></tr>
         <tr><td>Live conditions page + map modal</td><td><code>getStationConditions</code></td><td>server, per navigation</td><td>latest reading, limit 1 (+forecast, +frost, +environmental)</td><td>navigation</td></tr>
         <tr><td>/station/[id]</td><td><code>fetchStationPageData</code></td><td>server, per navigation</td><td>latest + 1 month history (+aggregates, +climatology, …)</td><td>navigation</td></tr>
+        <tr><td>Weather map temperature layer</td><td><code>TemperatureLayer</code> (client)</td><td>browser, on mount</td><td>last 1h, all stations — direct uncached client fetch, kriged into station errors</td><td>mount only</td></tr>
         <tr><td>Weather map markers</td><td><code>StationsProvider</code> → <code>ClusterStationsLayer</code></td><td>browser, on mount</td><td><strong>none</strong> — AccuWeather condition from weather_stations</td><td>mount only</td></tr>
     </table>
 
@@ -2934,15 +2935,16 @@ const DIAGRAMS = {
     subgraph clientSide["Client-rendered (fetch on mount)"]
         stationsList["stations page · StationsPage (client)<br/>fetchWeatherStationsWithData<br/>same last-1h ALL-stations query as homepage"]
     end
-    subgraph notWD["Weather map — does NOT read weather_data today"]
+    subgraph notWD["Weather map (client) — only the temperature layer reads weather_data"]
         mapMarkers["Station markers ← StationsProvider<br/>weather_stations metadata + AccuWeather condition/icon"]
-        fcLayers["Temperature/Wind layers ← forecast JSON assets<br/>(kriging + leaflet-velocity), not station readings"]
+        fcLayers["Wind layer ← forecast JSON assets (leaflet-velocity)<br/>Temperature layer ← forecast JSON assets + terrain heights<br/>+ last-1h station readings (kriged errors)"]
     end
     wd --> homeStations
     wd --> majorCities
     wd --> liveCond
     wd --> stationPage
-    wd --> stationsList`
+    wd --> stationsList
+    wd --> fcLayers`
     },
     topology: {
         title: "Target topology — Directus Realtime, direct to browser",

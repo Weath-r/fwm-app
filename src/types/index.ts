@@ -7,6 +7,7 @@ export * from "./mapSettings";
 export * from "./warnings";
 export * from "./general";
 export * from "./weatherForecast";
+export * from "./forecastTimeline";
 export * from "./stationPage";
 export * from "./assets";
 export * from "./gisTypes";

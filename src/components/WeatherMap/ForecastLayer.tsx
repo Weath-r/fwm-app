@@ -1,9 +1,14 @@
 import configuration from "@/app/appConfig";
 import { useAssetsFromFolder } from "@/hooks/useFetchAssetsFromFolder";
-import { timeOnlyUtil, dayWithNameNoMonthUtil } from "@/utils/dateTimeUtils";
-import { addTimeToDate } from "@/utils/dateManipulation";
+import { timeOnlyUtil } from "@/utils/dateTimeUtils";
+import {
+    currentForecastHour,
+    forecastDayMarks,
+    parseForecastHours,
+} from "@/helpers/weatherMapForecast";
+import type { ForecastTimelineHour } from "@/types";
 import { DataService } from "@/services/DataService";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import CommonSlider from "@/components/Common/CommonSlider";
 import { useForecastLayerStore } from "@/stores/forecastLayerStore";
 import { TemperatureColorList } from "@/constants/Colors";
@@ -14,23 +19,10 @@ import { ForwardIcon } from "@heroicons/react/24/solid";
 import { PauseIcon } from "@heroicons/react/24/solid";
 import CommonButton from "../Common/CommonButton";
 
-type ForecastHours = {
-    labelDay: string;
-    labelHour: string;
-    value: string;
-    hour: number;
-};
-
-type CreateProperTimestampLabel = {
-    inputDate: string | Date;
-    hoursAdd: number;
-};
-
 export default function ForecastLayer() {
     const { setForecastData, setActiveForecastHour } = useForecastLayerStore();
-    const [forecastHours, setForecastHours] = useState<ForecastHours[]>([]);
-    const [forecastDate, setForecastDate] = useState<string>("");
-    const [sliderMarks, setSliderMarks] = useState({});
+    const [forecastHours, setForecastHours] = useState<ForecastTimelineHour[]>([]);
+    const sliderMarks = useMemo(() => forecastDayMarks(forecastHours), [forecastHours]);
     const [sliderDefaultValue, setSliderDefaultValue] = useState<number>(0);
     const folderId = configuration.forecastJsonFolder;
     const assetsFolder = useAssetsFromFolder(folderId);
@@ -41,65 +33,16 @@ export default function ForecastLayer() {
         step: 1,
     };
 
-    const createProperTimestampLabel = ({
-        inputDate,
-        hoursAdd,
-    }: CreateProperTimestampLabel): string => {
-        return addTimeToDate({
-            inputDate,
-            numberAdd: hoursAdd,
-            type: "hours",
-        });
-    };
     const fetchForecastAsset = async (fileId: string) => {
         await dataService
             .fetchAsset(fileId)
             .then((response) => {
-                const hours = Object.keys(response.data).map((elem) => {
-                    const label = elem.split("_")[0];
-                    const baseHour = label.slice(8, 10);
-                    const inputDate = `${label.slice(0, 8)} ${baseHour}:00`;
-                    setForecastDate(inputDate);
-                    const hour = parseInt(elem.split("_")[1]);
-                    const forecastDate = createProperTimestampLabel({ inputDate, hoursAdd: hour });
+                const hours = parseForecastHours(response.data);
+                const currentHour = currentForecastHour(hours, new Date());
 
-                    return {
-                        labelDay: dayWithNameNoMonthUtil(forecastDate),
-                        labelHour: timeOnlyUtil(forecastDate),
-                        hour,
-                        value: elem,
-                    };
-                });
-
-                const sliderMarks = hours.reduce((acc, currentValue, currentIndex) => {
-                    return {
-                        ...acc,
-                        [currentValue.hour]: createMarkLabels(currentValue, currentIndex),
-                    };
-                }, {});
-
-                function createMarkLabels(label: ForecastHours, currentIndex: number) {
-                    if (label.labelHour === "00:00" || currentIndex === 0) {
-                        return label.labelDay;
-                    } else {
-                        return "";
-                    }
-                }
-
-                const setInitialActiveForecastHour = (hoursArray: ForecastHours[]) => {
-                    const date = new Date();
-                    const labelDay = dayWithNameNoMonthUtil(date);
-                    const labelHour = timeOnlyUtil(date).slice(0, 2);
-                    const valueHoursIndex = hoursArray.findIndex(
-                        (elem) => elem.labelDay === labelDay && elem.labelHour === `${labelHour}:00`
-                    );
-                    setSliderDefaultValue(hoursArray[valueHoursIndex].hour);
-                    return hoursArray[valueHoursIndex].value;
-                };
-
-                setSliderMarks(sliderMarks);
                 setForecastHours(hours);
-                setActiveForecastHour(setInitialActiveForecastHour(hours));
+                setSliderDefaultValue(currentHour?.offset ?? 0);
+                setActiveForecastHour(currentHour?.key ?? "");
                 setForecastData(response.data);
             })
             .catch((error) => {
@@ -109,7 +52,7 @@ export default function ForecastLayer() {
     };
 
     const handleSliderEvent = (ev: number | number[]) => {
-        const activeForecast = forecastHours.find((elem) => elem.hour === ev)?.value;
+        const activeForecast = forecastHours.find((elem) => elem.offset === ev)?.key;
         if (activeForecast) {
             setActiveForecastHour(activeForecast);
             setSliderDefaultValue(ev as number);
@@ -117,11 +60,8 @@ export default function ForecastLayer() {
     };
 
     const createSliderTooltipLabel = (tooltipValue: number): string => {
-        const date = createProperTimestampLabel({
-            inputDate: forecastDate,
-            hoursAdd: tooltipValue,
-        });
-        return forecastDate && `${timeOnlyUtil(date)}`;
+        const forecastHour = forecastHours.find((elem) => elem.offset === tooltipValue);
+        return forecastHour ? timeOnlyUtil(new Date(forecastHour.time)) : "";
     };
 
     useEffect(() => {
