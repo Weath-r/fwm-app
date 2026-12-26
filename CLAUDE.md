@@ -133,7 +133,7 @@ src/
 │   │   ├── LiveWeatherConditionsPage.tsx
 │   │   ├── StationWeatherForecastDetails.tsx
 │   │   ├── buttons/CloseModalButton.tsx
-│   │   ├── components/                     # StationModalHeading, StationModalBody, FrostWarning, HeroBackground, forecast/
+│   │   ├── components/                     # StationModalHeading, StationModalBody, FrostWarning, HeroBackground
 │   │   └── loading/LoadingScreenModal.tsx
 │   ├── StationPage/
 │   │   ├── StationPage.tsx / LastDayGraph.tsx / MonthGraph.tsx
@@ -177,15 +177,16 @@ src/
 │   ├── HistoricalDataSchema.ts / ConfigurationSchemas.ts
 │   ├── WeatherWarnings.ts / EnvironmentalData.ts / AssetsDirectus.ts
 ├── types/                                  # TypeScript types and enums
-│   ├── index.ts, general.ts, weatherData.ts, weatherForecast.ts, stations.ts, stationReading.ts, stationConditions.ts,
+│   ├── index.ts, general.ts, weatherData.ts, weatherForecast.ts, stations.ts, stationReading.ts, stationConditions.ts, stationForecast.ts,
 │   ├── stationPage.ts, measurements.ts, gisTypes.ts, mapSettings.ts,
 │   ├── climateWeatherData.ts, FthiotidaForecasts.ts, warnings.ts, assets.ts,
 │   ├── loading_messages.ts, leaflet.velocity.d.ts
-│   └── enums/                              # weatherForecastEnums, stationTypesEnum, graphEnums,
+│   └── enums/                              # stationTypesEnum, graphEnums,
 │                                           # environmentalCategories, shareableCards
 ├── helpers/                                # Domain-specific business logic
 │   ├── general.tsx, internationalization.tsx, stationUrlSegment.ts, stationRoutes.ts,
 │   ├── stationReading.ts                   # Raw weather_data record → localised StationReading (see docs/GLOSSARY.md)
+│   ├── stationForecast.ts                  # Raw station forecast → days and hours in Greek time, homepage slots
 │   ├── general/withFallback.ts             # Logs a failed optional request and returns its fallback
 │   ├── weatherCalculations.ts, graphHelpers.tsx, assetsHandling.tsx,
 │   ├── animations.tsx, fthiotidaForecastLocations.tsx
@@ -193,8 +194,7 @@ src/
 │   ├── warnings/activeWarnings.ts          # localiseWarning, groupActiveWarningsByRegion (weather map)
 │   ├── liveWeather/                        # heroBackdrop.ts, heroMood.ts
 │   ├── seo/structuredData.ts
-│   ├── stationPage/getExtremeValues.ts
-│   └── forecastSignals/                    # calculateForecastSignalsText + per-signal calculations
+│   └── stationPage/getExtremeValues.ts
 ├── utils/                                  # Generic utilities (date, math, GIS, units, colors)
 │   ├── mathUtils.ts, dateTimeUtils.ts, dateManipulation.ts, localStorage.ts,
 │   ├── weatherConvertUnits.ts, weatherDataFormatUtils.ts,
@@ -252,6 +252,7 @@ src/
 - Zustand stores for UI/map state; React providers for heavier shared state. `configurationStore` feature flags come from `getConfiguration` via `ConfigStoreHydrator`
 - Translations live in `src/i18n/locales/{en,el}/*.json`; namespaces are loaded on-demand by filename — adding a new `*.json` file is sufficient, no config change needed
 - **Station readings:** lists that show `weather_data` convert each record with `toStationReading(record, lng)` from `src/helpers/stationReading.ts`; do not look up translations, wind force or rain rounding in components. `kmhToBeaufort` is the only Beaufort conversion
+- **Station forecast:** read it through `buildStationForecast` / `buildForecastSlots` from `src/helpers/stationForecast.ts`, which take the current time and always return Greek time; never format forecast hours or pick "today" in components
 - **Station conditions:** station pages, the map modal and share images load through `getStationConditions` / `getStationReading`, which return `null` for an offline station (no reading within 24 hours). Only the latest reading may fail a page; wrap every optional request in `withFallback`
 - **Warnings:** translate warnings with `localiseWarning` from `src/helpers/warnings/activeWarnings.ts`. The map shows only active warnings, coloured by region severity; upcoming ones appear on the homepage
 - **Units:** always use the `Measurements` enum from `src/types/measurements.ts` for unit strings (`°C`, `Bft`, `mm`, `hPa`, `%`, etc.) — never hardcode them inline

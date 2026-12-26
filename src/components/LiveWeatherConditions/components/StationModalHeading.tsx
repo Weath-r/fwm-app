@@ -176,10 +176,10 @@ export function StationModalHeading({
                         </>
                     )}
                     <span className="opacity-50">·</span>
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1" suppressHydrationWarning>
                         <ClockIcon className="size-3.5 fill-white/85" />
                         {i18n.getFixedT(selectedLanguage, "stationModal")("lastUpdated")}{" "}
-                        {timeFromNowUtil(reading.recordedAt)}
+                        {timeFromNowUtil(reading.recordedAt, selectedLanguage)}
                     </span>
                 </div>
 

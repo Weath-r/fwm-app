@@ -22,7 +22,7 @@ describe("getConfiguration", () => {
         mockFetch.mockResolvedValue(
             buildResponse([
                 { id: 1, value: "warnings", config: { showWarningsMenuItem: true } },
-                { id: 2, value: "forecasts", config: { forecastSummary: true } },
+                { id: 2, value: "forecasts", config: { modalForecast: true } },
             ])
         );
 
@@ -30,7 +30,7 @@ describe("getConfiguration", () => {
 
         expect(featureFlags).toEqual({
             warnings: { showWarningsMenuItem: true },
-            forecasts: { forecastSummary: true },
+            forecasts: { modalForecast: true },
         });
     });
 

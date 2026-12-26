@@ -1,6 +1,7 @@
 export * from "./weatherData";
 export * from "./stations";
 export * from "./stationReading";
+export * from "./stationForecast";
 export * from "./stationConditions";
 export * from "./measurements";
 export * from "./mapSettings";
@@ -18,6 +19,5 @@ export * from "./blog";
 export * from "./search";
 export * from "./enums/graphEnums";
 export * from "./enums/stationTypesEnum";
-export * from "./enums/weatherForecastEnums";
 export * from "./enums/shareableCards";
 export * from "./enums/environmentalCategories";

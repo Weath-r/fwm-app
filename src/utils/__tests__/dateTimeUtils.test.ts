@@ -3,14 +3,11 @@ import {
     timeOnlyUtil,
     dayWithNameUtil,
     dayWithNameNoMonthUtil,
-    dayWithNameUtilWithCustom,
     fullDateWithTime,
-    fullDateNoTime,
     dateWithNameTime,
     dateWithMsToDay,
     dateWithTime,
     dateObjectWithMonthYear,
-    dateObjectInputDDMMYY,
     dateOnlyMonthYear,
     setDayjsLocale,
     utcTimeOnlyInGreeceTz,
@@ -36,28 +33,14 @@ describe("dateTimeUtils", () => {
     });
 
     describe("timeFromNowUtil", () => {
-        it("should format date as relative time", () => {
-            const now = new Date();
-            const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
-            const result = timeFromNowUtil(oneHourAgo);
+        const thirteenMinutesAgo = () => new Date(Date.now() - 13 * 60 * 1000);
 
-            expect(result).toContain("hour");
-        });
-
-        it("should include or exclude suffix based on parameter", () => {
-            const now = new Date();
-            const oneMinuteAgo = new Date(now.getTime() - 60 * 1000);
-            const resultWithSuffix = timeFromNowUtil(oneMinuteAgo, true);
-            const resultWithoutSuffix = timeFromNowUtil(oneMinuteAgo, false);
-
-            // Both should be valid strings
-            expect(typeof resultWithSuffix).toBe("string");
-            expect(typeof resultWithoutSuffix).toBe("string");
-        });
-
-        it("should handle string dates", () => {
-            const result = timeFromNowUtil("2024-01-01T00:00:00Z");
-            expect(result).toBeTruthy();
+        it.each([
+            ["en", "13 minutes ago"],
+            ["el", "πριν 13 λεπτά"],
+        ])("should use the given language whatever the global locale is (%s)", (lng, expected) => {
+            expect(timeFromNowUtil(thirteenMinutesAgo(), lng)).toBe(expected);
+            expect(timeFromNowUtil(thirteenMinutesAgo().toISOString(), lng)).toBe(expected);
         });
     });
 
@@ -125,20 +108,6 @@ describe("dateTimeUtils", () => {
         });
     });
 
-    describe("dayWithNameUtilWithCustom", () => {
-        it("should parse custom DD-MM-YYYY format", () => {
-            const result = dayWithNameUtilWithCustom("29-03-2024");
-            expect(result).toMatch(/\w+, \d{2}/);
-        });
-
-        it("should format as 'ddd, DD'", () => {
-            const result = dayWithNameUtilWithCustom("29-03-2024");
-            // ddd is 3-letter day abbreviation
-            const parts = result.split(", ");
-            expect(parts.length).toBe(2);
-        });
-    });
-
     describe("fullDateWithTime", () => {
         it("should format as 'DD/MM/YYYY, HH:mm'", () => {
             const result = fullDateWithTime("2024-03-29T15:30:00Z");
@@ -148,19 +117,6 @@ describe("dateTimeUtils", () => {
         it("should include correct date and time", () => {
             const result = fullDateWithTime("2024-03-29T15:30:00Z");
             expect(result).toContain("29/03/2024");
-        });
-    });
-
-    describe("fullDateNoTime", () => {
-        it("should format as 'DD/MM/YYYY' only", () => {
-            const result = fullDateNoTime("2024-03-29T15:30:00Z");
-            expect(result).toMatch(/\d{2}\/\d{2}\/\d{4}/);
-            expect(result).not.toContain(":");
-        });
-
-        it("should have exactly 10 characters for standard date", () => {
-            const result = fullDateNoTime("2024-03-29T00:00:00Z");
-            expect(result.length).toBe(10);
         });
     });
 
@@ -213,18 +169,6 @@ describe("dateTimeUtils", () => {
         it("should handle double digit month", () => {
             const result = dateObjectWithMonthYear("12-2024");
             expect(result.isValid()).toBeTruthy();
-        });
-    });
-
-    describe("dateObjectInputDDMMYY", () => {
-        it("should parse DD/MM/YYYY format", () => {
-            const result = dateObjectInputDDMMYY("29/03/2024");
-            expect(result.isValid()).toBeTruthy();
-        });
-
-        it("should return Dayjs object", () => {
-            const result = dateObjectInputDDMMYY("29/03/2024");
-            expect(typeof result.format).toBe("function");
         });
     });
 
