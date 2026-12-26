@@ -2,10 +2,9 @@ import { useEffect } from "react";
 import L from "leaflet";
 import "leaflet-velocity/dist/leaflet-velocity.min.css";
 import "leaflet-velocity";
+import { WindColorList } from "@/constants/Colors";
 import { useForecastLayerStore } from "@/stores/forecastLayerStore";
 import { useMap } from "react-leaflet/hooks";
-
-const colorScale = ["#005246", "#c5fcef", "#e9c4c3", "#ffe3f3", "#fe85ab", "#ff9aff"];
 
 const FORECAST_PANE = "windForecastGfs";
 const myFeaturesMap = new L.FeatureGroup();
@@ -23,9 +22,10 @@ const velocityLayer = L.velocityLayer({
     maxVelocity: 15,
     minVelocity: 0,
     velocityScale: 0.005,
-    opacity: 0.87,
-    colorScale,
-    lineWidth: 1.4,
+    opacity: 1,
+    colorScale: WindColorList,
+    lineWidth: 1.6,
+    particleMultiplier: 1 / 750,
     paneName: FORECAST_PANE,
 });
 
