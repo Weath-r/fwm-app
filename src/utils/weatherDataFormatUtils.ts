@@ -1,30 +1,4 @@
-import { StationResponse, WeatherDataResponse } from "@/types";
-import { localiseStation } from "@/helpers/stationReading";
-
-export const applyStationTranslations = (
-    elem: WeatherDataResponse,
-    lng: string
-): WeatherDataResponse => ({
-    ...elem,
-    weather_station_id: localiseStation(elem.weather_station_id, lng),
-});
-
-export const buildWeatherData = (elem: WeatherDataResponse) => {
-    return {
-        dateCreated: elem.date_created,
-        temperature: elem.temperature,
-        humidity: elem.humidity,
-        barometer: elem.barometer,
-        percipitation: elem.percipitation,
-        rainrate: elem.rainrate,
-        windspd: elem.windspd,
-        winddir: elem.winddir,
-        station: elem.weather_station_id,
-        weatherDescription: elem.weather_condition,
-        assetId: elem.weather_condition_icon,
-        full_forecast: null,
-    };
-};
+import { StationResponse } from "@/types";
 
 export const getReversedCoordinates = (coordinates: [number, number]): [number, number] => {
     return [coordinates[1], coordinates[0]];

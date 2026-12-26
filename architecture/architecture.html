@@ -188,15 +188,19 @@
 
     <p>The homepage stations grid, major cities, <code>/stations</code> and search convert each raw
     record with <code>toStationReading</code> (<code>src/helpers/stationReading.ts</code>), which owns
-    translated names, URL segment, Beaufort force and rain rounding. The station and live-conditions
-    pages keep the raw shape and share only its name translation (<code>localiseStation</code>).</p>
+    translated names, URL segment, Beaufort force and rain rounding.</p>
+    <p>The station page, live-conditions page and map modal load through
+    <code>getStationConditions</code> (<code>src/services/getStationConditions.ts</code>); the share images
+    use its smaller <code>getStationReading</code>. Both return <code>null</code> for an offline station (no
+    reading within 24 hours). Only a failed latest-reading request fails the page: forecast, frost, UV/AQI
+    and history degrade to empty and are logged.</p>
     <h3>Consumer matrix</h3>
     <table>
         <tr><th>Surface</th><th>Component</th><th>Runs</th><th>Query</th><th>Refresh</th></tr>
         <tr><td>Homepage — stations grid</td><td><code>HomepageStationsSection</code> (RSC)</td><td>server, cached 60s</td><td><code>getLatestReadings</code> shared snapshot</td><td>page load (≤60s stale)</td></tr>
         <tr><td>Homepage — major cities</td><td><code>MajorCitiesSection</code> (RSC)</td><td>server, cached</td><td>same snapshot filtered by stationIds; forecast/environmental via cached getters</td><td>page load (≤60s stale)</td></tr>
         <tr><td>/stations list</td><td><code>StationsPage</code> (client)</td><td>browser, on mount</td><td>last-1h all-stations scan — still a direct uncached client fetch</td><td>mount only</td></tr>
-        <tr><td>Live conditions page + map modal</td><td><code>FetchLiveWeatherStationData</code></td><td>server, per navigation</td><td>latest reading, limit 1 (+forecast, +frost, +environmental)</td><td>navigation</td></tr>
+        <tr><td>Live conditions page + map modal</td><td><code>getStationConditions</code></td><td>server, per navigation</td><td>latest reading, limit 1 (+forecast, +frost, +environmental)</td><td>navigation</td></tr>
         <tr><td>/station/[id]</td><td><code>fetchStationPageData</code></td><td>server, per navigation</td><td>latest + 1 month history (+aggregates, +climatology, …)</td><td>navigation</td></tr>
         <tr><td>Weather map markers</td><td><code>StationsProvider</code> → <code>ClusterStationsLayer</code></td><td>browser, on mount</td><td><strong>none</strong> — AccuWeather condition from weather_stations</td><td>mount only</td></tr>
     </table>
@@ -2924,8 +2928,8 @@ const DIAGRAMS = {
     subgraph serverSide["Server-rendered (per request / navigation)"]
         homeStations["Homepage · HomepageStationsSection (RSC)<br/>getLatestReadings — shared snapshot,<br/>Data Cache 60s"]
         majorCities["Homepage · MajorCitiesSection (RSC)<br/>same snapshot filtered by stationIds<br/>+ cached forecast getter × N (6h + tag)<br/>+ cached environmental getter × N (15min)"]
-        liveCond["live-weather-conditions page + map @modal<br/>FetchLiveWeatherStationData<br/>latest reading (limit 1)<br/>+ forecast + frost + environmental"]
-        stationPage["station/[id] page<br/>fetchStationPageData<br/>latest + 1 month of readings<br/>+ aggregates + climatology + frost + environmental"]
+        liveCond["live-weather-conditions page + map @modal<br/>getStationConditions<br/>latest reading (limit 1)<br/>+ forecast + frost + environmental"]
+        stationPage["station/[id] page<br/>fetchStationPageData<br/>getStationConditions + 1 month of readings<br/>+ aggregates + climatology"]
     end
     subgraph clientSide["Client-rendered (fetch on mount)"]
         stationsList["stations page · StationsPage (client)<br/>fetchWeatherStationsWithData<br/>same last-1h ALL-stations query as homepage"]

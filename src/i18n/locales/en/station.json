@@ -1,5 +1,6 @@
 {
     "backToCTA": "Back",
+    "sectionUnavailable": "No data available for this section right now.",
     "tabs": {
         "forecast": "Forecast",
         "graphs": "Station graphs",

@@ -11,6 +11,7 @@ export type StationReading = {
     temperature: number;
     temperatureChange?: number;
     humidity: number;
+    pressure: number;
     rainMm: number | null;
     windSpeedKmh: number;
     windBeaufort: number;

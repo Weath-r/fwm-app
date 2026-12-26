@@ -48,6 +48,7 @@ describe("toStationReading", () => {
             temperature: 12.4,
             temperatureChange: -0.4,
             humidity: 60,
+            pressure: 1015,
             rainMm: 1.3,
             windSpeedKmh: 8,
             windBeaufort: 2,

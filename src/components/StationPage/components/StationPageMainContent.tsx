@@ -1,7 +1,7 @@
 import {
     ClimateWeatherData,
     WeatherDataResponse,
-    WeatherForecastResponse,
+    ForecastStructure,
     WeatherHistoricalData,
 } from "@/types";
 import * as Tabs from "@radix-ui/react-tabs";
@@ -10,12 +10,13 @@ import { useT } from "@/i18n/client";
 import MonthGraph from "@/components/StationPage/MonthGraph";
 import StationPageClimateSummary from "@/components/StationPage/components/StationPageClimateSummary";
 import { StationWeatherForecastDetails } from "@/components/LiveWeatherConditions/StationWeatherForecastDetails";
+import StationSectionUnavailable from "@/components/StationPage/components/StationSectionUnavailable";
 import StationPageHistoricalData from "@/components/StationPage/components/StationPageHistoricalData";
 
 import { useState } from "react";
 
 type StationPageMainContentProps = {
-    stationForecast: WeatherForecastResponse;
+    stationForecast: ForecastStructure | null;
     stationWeather: WeatherDataResponse[];
     stationClimate: ClimateWeatherData[];
     historicalData: WeatherHistoricalData[];
@@ -51,10 +52,6 @@ export default function StationPageMainContent({
         },
     ];
 
-    const stationPageForecastData = {
-        forecast: stationForecast?.full_forecast,
-        station: stationName,
-    };
     return (
         <Tabs.Root
             className="flex flex-col gap-4 w-full"
@@ -83,15 +80,20 @@ export default function StationPageMainContent({
                 value="forecast"
             >
                 <div className="w-full rounded-xl bg-white p-4 drop-shadow-md">
-                    {stationPageForecastData.forecast && (
-                        <StationWeatherForecastDetails {...stationPageForecastData} />
-                    )}
+                    <StationWeatherForecastDetails
+                        forecast={stationForecast}
+                        station={stationName}
+                    />
                 </div>
             </Tabs.Content>
             <Tabs.Content className="grow outline-none w-full" value="graphs">
                 <section>
                     <div className="w-full rounded-xl bg-white p-4 drop-shadow-md">
-                        <MonthGraph weatherData={stationWeather}></MonthGraph>
+                        {stationWeather.length > 0 ? (
+                            <MonthGraph weatherData={stationWeather}></MonthGraph>
+                        ) : (
+                            <StationSectionUnavailable />
+                        )}
                     </div>
                 </section>
             </Tabs.Content>
@@ -100,10 +102,14 @@ export default function StationPageMainContent({
                 value="climate"
             >
                 <div className="w-full rounded-xl bg-white p-4 drop-shadow-md">
-                    <StationPageClimateSummary
-                        climateData={stationClimate}
-                        weatherStation={stationName}
-                    ></StationPageClimateSummary>
+                    {stationClimate.length > 0 ? (
+                        <StationPageClimateSummary
+                            climateData={stationClimate}
+                            weatherStation={stationName}
+                        ></StationPageClimateSummary>
+                    ) : (
+                        <StationSectionUnavailable />
+                    )}
                 </div>
             </Tabs.Content>
             <Tabs.Content
@@ -111,9 +117,13 @@ export default function StationPageMainContent({
                 value="history"
             >
                 <div className="w-full rounded-xl bg-white p-4 drop-shadow-md">
-                    <StationPageHistoricalData
-                        historicalData={historicalData}
-                    ></StationPageHistoricalData>
+                    {historicalData.length > 0 ? (
+                        <StationPageHistoricalData
+                            historicalData={historicalData}
+                        ></StationPageHistoricalData>
+                    ) : (
+                        <StationSectionUnavailable />
+                    )}
                 </div>
             </Tabs.Content>
         </Tabs.Root>

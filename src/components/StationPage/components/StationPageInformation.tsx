@@ -11,11 +11,13 @@ type ExtremeValues = {
     meanValue: number;
 };
 
+const NO_VALUE = "–";
+
 type StationPageInformationProps = {
-    extremeTemperatureValues: ExtremeValues;
-    extremeWindSpeedValues: ExtremeValues;
+    extremeTemperatureValues: ExtremeValues | null;
+    extremeWindSpeedValues: ExtremeValues | null;
     stationMetadata: WeatherStation;
-    rainyDays: number;
+    rainyDays: number | null;
 };
 
 export default function StationPageInformation({
@@ -66,31 +68,32 @@ export default function StationPageInformation({
                     <h4 className="text-sm">{t("information.temperature")}</h4>
                     <p>
                         <span className="font-bold">
-                            {extremeTemperatureValues.maxValue} {Measurements.CELCIUS}
+                            {extremeTemperatureValues?.maxValue ?? NO_VALUE} {Measurements.CELCIUS}
                         </span>{" "}
-                        / {extremeTemperatureValues.minValue} {Measurements.CELCIUS}
+                        / {extremeTemperatureValues?.minValue ?? NO_VALUE} {Measurements.CELCIUS}
                     </p>
                 </div>
                 <div className="text-primary">
                     <h4 className="text-sm">{t("information.meanTemp")}</h4>
                     <p>
                         <span className="font-bold">
-                            {extremeTemperatureValues.meanValue} {Measurements.CELCIUS}
+                            {extremeTemperatureValues?.meanValue ?? NO_VALUE} {Measurements.CELCIUS}
                         </span>
                     </p>
                 </div>
                 <div className="text-primary">
                     <h4 className="text-sm">{t("information.rainyDaysTitle")}</h4>
                     <p>
-                        <span className="font-bold">{rainyDays}</span>
+                        <span className="font-bold">{rainyDays ?? NO_VALUE}</span>
                     </p>
                 </div>
                 <div className="text-primary">
                     <h4 className="text-sm">{t("information.maxWind")}</h4>
                     <p>
                         <span className="font-bold">
-                            {extremeWindSpeedValues.maxValue} {Measurements.SPEED} ~{" "}
-                            {kmhToBeaufort(extremeWindSpeedValues.maxValue)} {Measurements.BFT}
+                            {extremeWindSpeedValues
+                                ? `${extremeWindSpeedValues.maxValue} ${Measurements.SPEED} ~ ${kmhToBeaufort(extremeWindSpeedValues.maxValue)} ${Measurements.BFT}`
+                                : NO_VALUE}
                         </span>
                     </p>
                 </div>

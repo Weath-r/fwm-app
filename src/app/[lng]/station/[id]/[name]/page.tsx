@@ -22,8 +22,8 @@ type StationPageProps = {
 export async function generateMetadata(props: StationPageProps) {
     const params = await props.params;
     const { t, i18n } = await getT("pages");
-    const { currentWeather } = await getCachedStationPageData(params.lng, +params.id);
-    const station = currentWeather?.weather_station_id;
+    const stationPageData = await getCachedStationPageData(params.lng, +params.id);
+    const station = stationPageData?.conditions.station;
     const stationName = station?.name ?? stationNameFromUrlSegment(params.name);
     const urlSegment = station ? stationUrlSegment(station) : params.name;
 
@@ -72,7 +72,7 @@ export async function generateMetadata(props: StationPageProps) {
             title: t("stationIndividual.title", { station: stationName }),
             description: t("stationIndividual.description", { station: stationName }),
         },
-        ...(!currentWeather && { robots: { index: false, follow: false } }),
+        ...(!stationPageData && { robots: { index: false, follow: false } }),
     };
 }
 
@@ -80,47 +80,29 @@ export default async function StationPageView(props: StationPageProps) {
     const params = await props.params;
     const { lng, id, name } = params;
 
-    const result = await getCachedStationPageData(lng, +id);
+    const stationPageData = await getCachedStationPageData(lng, +id);
 
-    if (!result.currentWeather) {
+    if (!stationPageData) {
         const { t } = await getT("stationUnavailable");
         return <StationUnavailable lng={lng} t={t} variant="page" />;
     }
 
-    const canonicalUrlSegment = stationUrlSegment(result.currentWeather.weather_station_id);
-    if (!isCanonicalStationUrlSegment(name, result.currentWeather.weather_station_id)) {
+    const { station } = stationPageData.conditions;
+    const canonicalUrlSegment = stationUrlSegment(station);
+    if (!isCanonicalStationUrlSegment(name, station)) {
         permanentRedirect(`/${lng}/station/${id}/${canonicalUrlSegment}`);
     }
-
-    const {
-        weatherData,
-        currentWeather,
-        climateData,
-        forecast,
-        historicalData,
-        frostData,
-        environmentalConditions,
-    } = result;
 
     return (
         <>
             <StationStructuredData
                 stationId={+id}
-                stationName={currentWeather.weather_station_id.name}
+                stationName={station.name}
                 lng={lng}
                 routeSegment="station"
                 nameSegment={canonicalUrlSegment}
             />
-            <StationPage
-                params={params}
-                weatherData={weatherData}
-                climateData={climateData}
-                currentWeather={currentWeather}
-                forecast={forecast}
-                historicalData={historicalData}
-                frostData={frostData}
-                environmentalConditions={environmentalConditions}
-            />
+            <StationPage {...stationPageData} />
         </>
     );
 }

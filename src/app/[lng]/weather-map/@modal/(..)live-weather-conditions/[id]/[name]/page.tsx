@@ -1,5 +1,5 @@
 import LiveWeatherConditionsModalPage from "./page.client";
-import { FetchLiveWeatherStationData } from "@/components/LiveWeatherConditions/helpers/fetchWeatherData";
+import { getStationConditions } from "@/services/getStationConditions";
 import { unstable_noStore as noStore } from "next/cache";
 import { getConfiguration } from "@/services/getConfiguration";
 
@@ -22,17 +22,12 @@ export default async function LiveWeatherConditionsModal(props: StationPageProps
 
     const { id, lng } = params;
 
-    const { weatherData, environmentalConditions } = await FetchLiveWeatherStationData({
-        lng,
-        stationId: +id,
-        isForecastEnabled,
-    });
+    const conditions = await getStationConditions(lng, +id, isForecastEnabled);
 
     return (
         <LiveWeatherConditionsModalPage
             params={params}
-            weatherData={weatherData}
-            environmentalConditions={environmentalConditions}
+            conditions={conditions}
         ></LiveWeatherConditionsModalPage>
     );
 }

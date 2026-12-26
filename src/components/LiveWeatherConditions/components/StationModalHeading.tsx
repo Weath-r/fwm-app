@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { WeatherData, Measurements, StationEnvironmentalConditions } from "@/types";
+import { Measurements, StationConditions } from "@/types";
 import { timeFromNowUtil } from "@/utils/dateTimeUtils";
 import { AirQualityCalculateCategory, UVCalculateCategory } from "@/helpers/weatherCalculations";
 import { AirQualityColorList, UVColorList } from "@/constants/Colors";
@@ -21,20 +21,20 @@ import { FrostWarning } from "./FrostWarning";
 import { Share } from "@/components/Common/Share/";
 import SVGInline from "@/components/Common/SvgInline";
 
-type StationHeroProps = WeatherData & {
+type StationHeroProps = {
+    conditions: StationConditions;
     variant?: "page" | "modal";
     language: string;
     onBack?: () => void;
-    environmentalConditions: StationEnvironmentalConditions;
 };
 
 export function StationModalHeading({
     variant = "page",
     language,
     onBack,
-    environmentalConditions,
-    ...elem
+    conditions,
 }: Readonly<StationHeroProps>) {
+    const { reading, station, frostLevel, environment } = conditions;
     const { i18n } = useT("stationModal");
     const { i18n: i18n_icons } = useT("weather_icons");
     const { i18n: i18n_conditions } = useT("weather_conditions");
@@ -44,20 +44,20 @@ export function StationModalHeading({
     const pathname = usePathname();
 
     const { isStationFavourite, handleFavouriteStationButton } = useAppStore();
-    const isFavourite = isStationFavourite(elem.station.id);
+    const isFavourite = isStationFavourite(reading.stationId);
 
     const isPage = variant === "page";
     const conditionLabel = i18n_icons.getFixedT(
         selectedLanguage,
         "weather_icons"
-    )(elem.weatherDescription);
+    )(reading.conditionText);
 
-    const stationNameElement = elem.station.website_url.includes("http") ? (
-        <a href={elem.station.website_url} target="_blank" rel="noreferrer" className="text-white">
-            {elem.station.name}
+    const stationNameElement = station.website_url.includes("http") ? (
+        <a href={station.website_url} target="_blank" rel="noreferrer" className="text-white">
+            {reading.name}
         </a>
     ) : (
-        <span>{elem.station.name}</span>
+        <span>{reading.name}</span>
     );
 
     const shareData: ShareData = {
@@ -65,29 +65,28 @@ export function StationModalHeading({
             selectedLanguage,
             "stationModal",
             "shareStationData"
-        )("title", { stationName: elem.station.name }),
+        )("title", { stationName: reading.name }),
         text: i18n.getFixedT(
             selectedLanguage,
             "stationModal",
             "shareStationData"
         )("text", {
-            stationName: elem.station.name,
+            stationName: reading.name,
             condition: conditionLabel,
-            temp: elem.temperature,
-            humidity: elem.humidity,
+            temp: reading.temperature,
+            humidity: reading.humidity,
             windDir: i18n_conditions.getFixedT(
                 selectedLanguage,
                 "weather_conditions",
                 "windDir"
-            )(windDirectionCalc(elem.winddir)),
-            windSpeed: elem.windspd,
-            precip: elem.percipitation,
+            )(windDirectionCalc(reading.windDirection)),
+            windSpeed: reading.windSpeedKmh,
+            precip: reading.rainMm,
         }),
         url: `https://myweathr.com${pathname}`,
     };
 
-    const { uvIndex, airQualityIndex } = environmentalConditions;
-    // UV is omitted at night (index 0) as well as when it could not be resolved.
+    const { uvIndex, airQualityIndex } = environment;
     const uvCategory = uvIndex !== null && uvIndex > 0 ? UVCalculateCategory(uvIndex) : null;
     const aqiCategory =
         airQualityIndex !== null ? AirQualityCalculateCategory(airQualityIndex) : null;
@@ -99,10 +98,10 @@ export function StationModalHeading({
             }`}
         >
             <HeroBackground
-                headerBackground={elem.station.header_bg}
-                weatherDescription={elem.weatherDescription}
-                dateCreated={elem.dateCreated}
-                altText={`${elem.station.name} — ${conditionLabel}`}
+                headerBackground={station.header_bg}
+                weatherDescription={reading.conditionText}
+                dateCreated={reading.recordedAt}
+                altText={`${reading.name} — ${conditionLabel}`}
             />
 
             <div className="flex items-center gap-2 [text-shadow:0_1px_8px_rgba(0,0,0,.4)]">
@@ -128,14 +127,14 @@ export function StationModalHeading({
                         </Link>
                     ))}
                 <div className="ml-auto flex items-center gap-2">
-                    {elem.frost_data && elem.frost_data.frost_level > 0 && (
+                    {frostLevel !== null && frostLevel > 0 && (
                         <span className="flex items-center rounded-full border border-white/35 bg-white/85 px-2 py-1 backdrop-blur">
-                            <FrostWarning warningLevel={elem.frost_data.frost_level} />
+                            <FrostWarning warningLevel={frostLevel} />
                         </span>
                     )}
                     <button
                         type="button"
-                        onClick={() => handleFavouriteStationButton(elem.station.id)}
+                        onClick={() => handleFavouriteStationButton(reading.stationId)}
                         aria-label="Toggle favorite"
                         title="Toggle favorite"
                         className="lw-icon-btn"
@@ -166,13 +165,13 @@ export function StationModalHeading({
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,.5)]">
                     <span className="inline-flex items-center gap-1">
                         <MapPinIcon className="size-3.5 fill-white/85" />
-                        {elem.station.prefecture_id.label}
+                        {reading.prefecture.name}
                     </span>
-                    {isPage && elem.station.elevation != null && (
+                    {isPage && station.elevation != null && (
                         <>
                             <span className="opacity-50">·</span>
                             <span>
-                                {elem.station.elevation} {Measurements.METER}
+                                {station.elevation} {Measurements.METER}
                             </span>
                         </>
                     )}
@@ -180,15 +179,15 @@ export function StationModalHeading({
                     <span className="inline-flex items-center gap-1">
                         <ClockIcon className="size-3.5 fill-white/85" />
                         {i18n.getFixedT(selectedLanguage, "stationModal")("lastUpdated")}{" "}
-                        {timeFromNowUtil(elem.dateCreated)}
+                        {timeFromNowUtil(reading.recordedAt)}
                     </span>
                 </div>
 
                 <div className="mt-4 flex items-center gap-3.5 mb-2">
                     <div className={isPage ? "size-16" : "size-12"}>
                         <BaseWeatherIcon
-                            assetId={elem.assetId}
-                            weatherDescriptionText={elem.weatherDescription}
+                            assetId={reading.conditionIcon}
+                            weatherDescriptionText={reading.conditionText}
                         />
                     </div>
                     <div
@@ -196,7 +195,7 @@ export function StationModalHeading({
                             isPage ? "text-[60px]" : "text-[50px]"
                         }`}
                     >
-                        {elem.temperature}
+                        {reading.temperature}
                         <span className={`mt-1.5 font-bold ${isPage ? "text-[26px]" : "text-xl"}`}>
                             {Measurements.CELCIUS}
                         </span>

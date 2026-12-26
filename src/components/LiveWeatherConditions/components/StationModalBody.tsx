@@ -1,10 +1,11 @@
 "use client";
-import { WeatherData, Measurements, WeatherConditions } from "@/types";
+import { StationReading, Measurements, WeatherConditions } from "@/types";
 import { useT } from "@/i18n/client";
 import SvgInline from "@/components/Common/SvgInline";
 import { windDirectionCalc } from "@/helpers/weatherCalculations";
 
-type StationMetricsProps = WeatherData & {
+type StationMetricsProps = {
+    reading: StationReading;
     variant?: "page" | "modal";
 };
 
@@ -12,12 +13,12 @@ type Metric = {
     key: string;
     icon: string;
     rotate?: number;
-    value: number;
+    value: number | null;
     unit: string;
     label: string;
 };
 
-export function StationModalBody({ variant = "page", ...elem }: Readonly<StationMetricsProps>) {
+export function StationModalBody({ variant = "page", reading }: Readonly<StationMetricsProps>) {
     const { i18n } = useT("weather_conditions");
     const selectedLanguage = i18n.language;
     const translateCondition = i18n.getFixedT(selectedLanguage, "weather_conditions");
@@ -25,7 +26,7 @@ export function StationModalBody({ variant = "page", ...elem }: Readonly<Station
         selectedLanguage,
         "weather_conditions",
         "windDir"
-    )(windDirectionCalc(elem.winddir));
+    )(windDirectionCalc(reading.windDirection));
 
     const isPage = variant === "page";
 
@@ -33,29 +34,29 @@ export function StationModalBody({ variant = "page", ...elem }: Readonly<Station
         {
             key: "wind",
             icon: "/weather_icons/v2/wind.svg",
-            rotate: elem.winddir,
-            value: elem.windspd,
+            rotate: reading.windDirection,
+            value: reading.windSpeedKmh,
             unit: Measurements.SPEED,
             label: `${windDirectionLabel} ${translateCondition(WeatherConditions.WIND.toLowerCase())}`,
         },
         {
             key: "humidity",
             icon: "/weather_icons/v2/humidity.svg",
-            value: elem.humidity,
+            value: reading.humidity,
             unit: Measurements.PERCENTAGE,
             label: translateCondition(WeatherConditions.HUMIDITY.toLowerCase()),
         },
         {
             key: "rain",
             icon: "/weather_icons/v2/rain.svg",
-            value: elem.percipitation,
+            value: reading.rainMm,
             unit: Measurements.MILLIMETER,
             label: translateCondition(WeatherConditions.RAIN.toLowerCase()),
         },
         {
             key: "pressure",
             icon: "/weather_icons/v2/barometer.svg",
-            value: elem.barometer,
+            value: reading.pressure,
             unit: Measurements.PRESSURE,
             label: translateCondition(WeatherConditions.BAROMETER.toLowerCase()),
         },
