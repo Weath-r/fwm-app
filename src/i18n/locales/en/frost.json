@@ -1,0 +1,29 @@
+{
+    "kind": {
+        "ground": "Possible ground frost",
+        "possible": "Possible frost",
+        "frost": "Frost",
+        "strong": "Strong frost",
+        "veryStrong": "Very strong frost"
+    },
+    "when": {
+        "ongoing": "",
+        "tonight": "tonight",
+        "later": "{{weekday}} night"
+    },
+    "until": "until {{to}}",
+    "explanation": {
+        "ground": "The ground may freeze while the air stays above zero. Watch low, sensitive vegetables such as lettuce.",
+        "possible": "The lowest temperature is expected to be near zero. Sensitive vegetables such as lettuce may be damaged.",
+        "frost": "The temperature is expected to drop to -2°C or lower. Citrus and sensitive vegetables are at risk.",
+        "strong": "The temperature is expected to drop to -5°C or lower. Olives, citrus and vegetables are at risk. Insulate outdoor water pipes.",
+        "veryStrong": "The temperature is expected to drop to -10°C or lower. Olive trees may suffer permanent damage. Shut off the water to your solar water heater and drain it."
+    },
+    "sources": {
+        "title_one": "Source:",
+        "title_other": "Sources:",
+        "fao": "FAO",
+        "civilProtection": "Greek Civil Protection",
+        "plants": "Plants (2022)"
+    }
+}

@@ -58,7 +58,10 @@ export default function StationPageMainContent({
             value={activeTab}
             onValueChange={setActiveTab}
         >
-            <Tabs.List className="flex gap-2" aria-label="Station tabs">
+            <Tabs.List
+                className="flex justify-between overflow-x-auto text-sm sm:justify-start sm:gap-2 sm:text-base"
+                aria-label="Station tabs"
+            >
                 {tabs.map((tab) => {
                     const activeClass =
                         activeTab === tab.value
@@ -67,7 +70,7 @@ export default function StationPageMainContent({
                     return (
                         <Tabs.Trigger
                             key={tab.value}
-                            className={`flex cursor-pointer select-none  justify-center items-center p-2 ${activeClass}`}
+                            className={`flex cursor-pointer select-none justify-center items-center px-1 py-2 sm:p-2 ${activeClass}`}
                             value={tab.value}
                         >
                             {tab.label}

@@ -1,4 +1,5 @@
 import type { ClimateWeatherData } from "./climateWeatherData";
+import type { FrostNight } from "./stationFrost";
 import type { StationReading } from "./stationReading";
 import type {
     StationEnvironmentalConditions,
@@ -12,7 +13,7 @@ export type StationConditions = {
     reading: StationReading;
     station: WeatherStation;
     forecast: ForecastStructure | null;
-    frostLevel: number | null;
+    frostNights: FrostNight[];
     environment: StationEnvironmentalConditions;
 };
 

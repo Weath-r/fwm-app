@@ -34,7 +34,6 @@ const ReadingStationSchema = z.object({
 const StationDetailsSchema = ReadingStationSchema.extend({
     elevation: z.number().nullable(),
     climatology_location_id: z.number().nullable(),
-    municipality_id: z.number().nullable(),
     station_type: z.object({ label: z.string(), value: z.string() }).nullable(),
 });
 

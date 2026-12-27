@@ -1,5 +1,10 @@
 import { fetchGfsForecast, fetchStationForecast } from "../forecasts";
-import { fetchEnvironment, fetchFrostLevel, fetchMonthlyHistory, fetchStations } from "../stations";
+import {
+    fetchEnvironment,
+    fetchMonthlyHistory,
+    fetchStationFrost,
+    fetchStations,
+} from "../stations";
 import { fetchUnexpiredWarnings, fetchWarningsPage } from "../warnings";
 
 const translations = [{ languages_code: "el", name: "Όνομα" }];
@@ -65,12 +70,22 @@ describe("stations", () => {
         consoleError.mockRestore();
     });
 
-    it("returns the newest frost level, or null", async () => {
-        respondInOrder({ data: [{ frost_level: 2 }] }, { data: [] });
+    it("asks for the station's nights with frost, from the given night", async () => {
+        const record = {
+            night_date: "2026-12-27",
+            frost_level: 1,
+            air_frost_level: 0,
+            frost_from: "2026-12-28T03:00:00.000Z",
+            frost_to: "2026-12-28T06:00:00.000Z",
+        };
+        respondInOrder({ data: [record] });
 
-        expect(await fetchFrostLevel(21)).toBe(2);
-        expect(filter()).toEqual({ frost_location_id: { municipality_id: { _eq: 21 } } });
-        expect(await fetchFrostLevel(21)).toBeNull();
+        expect(await fetchStationFrost(60, "2026-12-27")).toEqual([record]);
+        expect(filter()).toEqual({
+            station_id: { _eq: 60 },
+            night_date: { _gte: "2026-12-27" },
+            frost_level: { _gt: 0 },
+        });
     });
 
     it("asks for the hourly environment as one JSON column", async () => {

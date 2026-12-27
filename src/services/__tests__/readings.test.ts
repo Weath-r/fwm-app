@@ -22,7 +22,6 @@ const createRow = (stationId: number, name: string, overrides = {}) => ({
         prefecture_id: { label: "fthiotida", translations: [] },
         elevation: 50,
         climatology_location_id: 1,
-        municipality_id: 21,
         station_type: { label: "Davis", value: "davis" },
     },
     ...overrides,

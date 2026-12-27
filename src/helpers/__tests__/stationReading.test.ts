@@ -15,7 +15,6 @@ const createStation = (overrides: Partial<WeatherStation> = {}): WeatherStation 
     elevation: 100,
     climatology_location_id: 1,
     translations: translations("Λαμία Κέντρο", "Lamia Center"),
-    municipality_id: 1,
     header_bg: "header-image",
     cluster: 3,
     location: { type: "Point", coordinates: [22.4, 38.9] },

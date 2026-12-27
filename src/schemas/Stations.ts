@@ -20,7 +20,13 @@ export const StationSchema = z.object({
         .nullable(),
 });
 
-export const FrostSchema = z.object({ frost_level: z.number() });
+export const StationFrostSchema = z.object({
+    night_date: z.string(),
+    frost_level: z.number().int().min(1).max(4),
+    air_frost_level: z.number(),
+    frost_from: z.string(),
+    frost_to: z.string(),
+});
 
 export const EnvironmentSchema = z.object({
     hourly: jsonColumn(

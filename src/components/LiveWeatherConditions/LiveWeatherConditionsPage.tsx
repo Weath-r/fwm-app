@@ -2,6 +2,7 @@
 import { StationConditions } from "@/types";
 import { StationModalHeading } from "@/components/LiveWeatherConditions/components/StationModalHeading";
 import { StationModalBody } from "@/components/LiveWeatherConditions/components/StationModalBody";
+import { FrostForecast } from "@/components/LiveWeatherConditions/components/FrostForecast";
 import { StationWeatherForecastDetails } from "./StationWeatherForecastDetails";
 import StationLink from "@/components/Common/StationLink";
 
@@ -34,6 +35,7 @@ export default function LiveWeatherConditionsPage({
         <div className={`relative flex flex-col ${isPage ? "h-full" : ""}`}>
             <StationModalHeading conditions={conditions} variant={variant} language={params.lng} />
             <StationModalBody reading={reading} variant={variant} />
+            <FrostForecast nights={conditions.frostNights} variant={variant} />
             <StationWeatherForecastDetails
                 forecast={conditions.forecast}
                 station={reading.name}

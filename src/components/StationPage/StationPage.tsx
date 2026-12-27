@@ -6,6 +6,7 @@ import { useT } from "@/i18n/client";
 
 import { StationModalHeading } from "@/components/LiveWeatherConditions/components/StationModalHeading";
 import { StationModalBody } from "@/components/LiveWeatherConditions/components/StationModalBody";
+import { FrostForecast } from "@/components/LiveWeatherConditions/components/FrostForecast";
 import StationPageInformation from "@/components/StationPage/components/StationPageInformation";
 import StationPageMainContent from "@/components/StationPage/components/StationPageMainContent";
 import StationSectionUnavailable from "@/components/StationPage/components/StationSectionUnavailable";
@@ -54,6 +55,7 @@ export default function StationPage({
                     onBack={() => router.back()}
                 />
                 <StationModalBody reading={conditions.reading} variant="page" />
+                <FrostForecast nights={conditions.frostNights} />
             </div>
             <div className="flex flex-wrap gap-2 mx-2 md:mx-0">
                 <div className="my-2 w-full rounded-xl bg-white p-4 drop-shadow-md lg:w-[calc(33.333%-0.5rem)]">
