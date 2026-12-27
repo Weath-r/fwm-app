@@ -2,6 +2,7 @@ export * from "./weatherData";
 export * from "./stations";
 export * from "./stationReading";
 export * from "./stationForecast";
+export * from "./stationFrost";
 export * from "./stationConditions";
 export * from "./measurements";
 export * from "./mapSettings";

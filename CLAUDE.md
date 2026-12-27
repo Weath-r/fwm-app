@@ -133,7 +133,7 @@ src/
 │   │   ├── LiveWeatherConditionsPage.tsx
 │   │   ├── StationWeatherForecastDetails.tsx
 │   │   ├── buttons/CloseModalButton.tsx
-│   │   ├── components/                     # StationModalHeading, StationModalBody, FrostWarning, HeroBackground
+│   │   ├── components/                     # StationModalHeading, StationModalBody, FrostForecast, HeroBackground
 │   │   └── loading/LoadingScreenModal.tsx
 │   ├── StationPage/
 │   │   ├── StationPage.tsx / LastDayGraph.tsx / MonthGraph.tsx
@@ -188,6 +188,7 @@ src/
 │   ├── general.tsx, internationalization.tsx, stationUrlSegment.ts, stationRoutes.ts,
 │   ├── stationReading.ts                   # Raw weather_data record → localised StationReading (see docs/GLOSSARY.md)
 │   ├── stationForecast.ts                  # Raw station forecast → days and hours in Greek time, homepage slots
+│   ├── stationFrost.ts                     # station_frost_forecasts rows → frost nights in Greek time
 │   ├── general/withFallback.ts             # Logs a failed optional request and returns its fallback
 │   ├── weatherCalculations.ts, graphHelpers.tsx, assetsHandling.tsx,
 │   ├── animations.tsx, fthiotidaForecastLocations.tsx

@@ -78,7 +78,7 @@ flowchart TB
 
     ds["fetchItems — src/services/directus.ts<br/>single transport chokepoint: fetch → Zod parse per row → typed rows | DirectusError"]
 
-    directus["Directus REST<br/>items/weather_stations · items/weather_data<br/>items/weather_data_aggregated_monthly · items/historical_climatological_data<br/>items/weather_warnings · items/hazard_types · items/warning_levels<br/>items/weather_forecasts · items/fthiotida_forecasts<br/>items/frost_data · items/environmental_data · files · assets<br/>items/messages (create only)"]
+    directus["Directus REST<br/>items/weather_stations · items/weather_data<br/>items/weather_data_aggregated_monthly · items/historical_climatological_data<br/>items/weather_warnings · items/hazard_types · items/warning_levels<br/>items/weather_forecasts · items/fthiotida_forecasts<br/>items/station_frost_forecasts · items/environmental_data · files · assets<br/>items/messages (create only)"]
 
     routes --> state
     routes --> serverData

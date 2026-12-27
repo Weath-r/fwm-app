@@ -6,7 +6,11 @@ Domain terms used across the FWM app. Use these names in code, docs and reviews.
 
 **Station forecast**: the coming days and hours for one station, always in Greek time. Built from the raw forecast by `buildStationForecast`.
 
-**Station conditions**: everything known about one station now: its latest station reading, forecast, frost level, UV and air quality. Loaded by `getStationConditions`.
+**Station conditions**: everything known about one station now: its latest station reading, forecast, frost nights, UV and air quality. Loaded by `getStationConditions`.
+
+**Frost night**: a night when frost is expected at a station, named after the date of its evening. Built from `station_frost_forecasts` by `buildFrostNights`. _Avoid_: frost warning.
+
+**Ground frost**: the ground is expected to freeze while the air stays above the frost limit.
 
 **Offline station**: a station with no reading, or whose latest reading is more than 24 hours old. It has no station conditions, and its pages show the "station offline" version. _Avoid_: stalled station, inactive station.
 

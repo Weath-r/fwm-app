@@ -2,7 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { fetchStationForecast } from "@/services/forecasts";
 import { fetchLatestReadingByStation } from "@/services/readings";
-import { fetchEnvironment, fetchFrostLevel } from "@/services/stations";
+import { fetchEnvironment, fetchStationFrost } from "@/services/stations";
+import { buildFrostNights, getCurrentNight } from "@/helpers/stationFrost";
 import { localiseStation, toStationReading } from "@/helpers/stationReading";
 import { resolveEnvironmentalConditions } from "@/helpers/weatherCalculations";
 import { withFallback } from "@/helpers/general/withFallback";
@@ -49,14 +50,13 @@ export const getStationConditions = cache(
         }
 
         const station = localiseStation(record.weather_station_id, lng);
-        const [frostLevel, environmentalData] = await Promise.all([
-            station.municipality_id === null
-                ? null
-                : withFallback(
-                      fetchFrostLevel(station.municipality_id),
-                      null,
-                      `Frost data for station ${stationId}`
-                  ),
+        const now = new Date();
+        const [frostRecords, environmentalData] = await Promise.all([
+            withFallback(
+                fetchStationFrost(stationId, getCurrentNight(now)),
+                [],
+                `Frost data for station ${stationId}`
+            ),
             station.cluster === null
                 ? []
                 : withFallback(
@@ -70,7 +70,7 @@ export const getStationConditions = cache(
             reading: toStationReading(record, lng),
             station,
             forecast,
-            frostLevel,
+            frostNights: buildFrostNights(frostRecords, now, lng),
             environment: resolveEnvironmentalConditions(environmentalData),
         };
     }

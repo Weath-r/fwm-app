@@ -18,7 +18,6 @@ import { windDirectionCalc } from "@/helpers/weatherCalculations";
 import { useAppStore } from "@/hooks/useAppStore";
 import BaseWeatherIcon from "@/components/BaseComponents/BaseWeatherIcon";
 import HeroBackground from "./HeroBackground";
-import { FrostWarning } from "./FrostWarning";
 import { Share } from "@/components/Common/Share/";
 import SVGInline from "@/components/Common/SvgInline";
 
@@ -35,7 +34,7 @@ export function StationModalHeading({
     onBack,
     conditions,
 }: Readonly<StationHeroProps>) {
-    const { reading, station, frostLevel, environment } = conditions;
+    const { reading, station, environment } = conditions;
     const { i18n } = useT("stationModal");
     const { i18n: i18n_icons } = useT("weather_icons");
     const { i18n: i18n_conditions } = useT("weather_conditions");
@@ -131,11 +130,6 @@ export function StationModalHeading({
                         </Link>
                     ))}
                 <div className="ml-auto flex items-center gap-2">
-                    {frostLevel !== null && frostLevel > 0 && (
-                        <span className="flex items-center rounded-full border border-white/35 bg-white/85 px-2 py-1 backdrop-blur">
-                            <FrostWarning warningLevel={frostLevel} />
-                        </span>
-                    )}
                     <button
                         type="button"
                         onClick={() => handleFavouriteStationButton(reading.stationId)}

@@ -1,6 +1,6 @@
 const mockRequests = {
     fetchStationForecast: jest.fn(),
-    fetchFrostLevel: jest.fn(),
+    fetchStationFrost: jest.fn(),
     fetchEnvironment: jest.fn(),
 };
 
@@ -8,7 +8,8 @@ jest.mock("@/services/forecasts", () => ({
     fetchStationForecast: (stationId: number) => mockRequests.fetchStationForecast(stationId),
 }));
 jest.mock("@/services/stations", () => ({
-    fetchFrostLevel: (municipalityId: number) => mockRequests.fetchFrostLevel(municipalityId),
+    fetchStationFrost: (stationId: number, fromNight: string) =>
+        mockRequests.fetchStationFrost(stationId, fromNight),
     fetchEnvironment: (clusterId: number) => mockRequests.fetchEnvironment(clusterId),
 }));
 
@@ -20,6 +21,14 @@ jest.mock("@/services/readings", () => ({
 
 const NOW = new Date("2026-12-26T12:00:00Z");
 const forecast = { hourly: { time: ["2026-12-26T00:00"] } };
+
+const frostRecord = {
+    night_date: "2026-12-26",
+    frost_level: 2,
+    air_frost_level: 2,
+    frost_from: "2026-12-26T16:00:00.000Z",
+    frost_to: "2026-12-27T07:00:00.000Z",
+};
 
 const createRecord = (dateCreated = "2026-12-26T11:50:00.000Z") => ({
     date_created: dateCreated,
@@ -40,7 +49,6 @@ const createRecord = (dateCreated = "2026-12-26T11:50:00.000Z") => ({
             label: "fthiotida",
             translations: [{ languages_code: "el", name: "Φθιώτιδα" }],
         },
-        municipality_id: 21,
         cluster: 3,
     },
 });
@@ -60,7 +68,7 @@ describe("getStationConditions", () => {
         consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
         mockFetchLatestReadingByStation.mockResolvedValue(createRecord());
         mockRequests.fetchStationForecast.mockResolvedValue(forecast);
-        mockRequests.fetchFrostLevel.mockResolvedValue(2);
+        mockRequests.fetchStationFrost.mockResolvedValue([frostRecord]);
         mockRequests.fetchEnvironment.mockResolvedValue([
             {
                 hourly: { time: ["2026-12-26T12:00:00Z"], uv_index: [1.2], european_aqi: [25] },
@@ -80,10 +88,10 @@ describe("getStationConditions", () => {
             reading: { name: "Αγία Μαρίνα", temperature: 5.8, windBeaufort: 2, pressure: 1020.1 },
             station: { id: 14, name: "Αγία Μαρίνα", prefecture_id: { label: "Φθιώτιδα" } },
             forecast,
-            frostLevel: 2,
+            frostNights: [{ kind: "frost", when: "tonight", from: "18:00", to: "10:00" }],
             environment: { uvIndex: 2, airQualityIndex: 25 },
         });
-        expect(mockRequests.fetchFrostLevel).toHaveBeenCalledWith(21);
+        expect(mockRequests.fetchStationFrost).toHaveBeenCalledWith(14, "2026-12-26");
         expect(mockRequests.fetchEnvironment).toHaveBeenCalledWith(3);
     });
 
@@ -96,9 +104,9 @@ describe("getStationConditions", () => {
 
     it("reports no forecast or frost when there are no records", async () => {
         mockRequests.fetchStationForecast.mockResolvedValue(null);
-        mockRequests.fetchFrostLevel.mockResolvedValue(null);
+        mockRequests.fetchStationFrost.mockResolvedValue([]);
 
-        expect(await load()).toMatchObject({ forecast: null, frostLevel: null });
+        expect(await load()).toMatchObject({ forecast: null, frostNights: [] });
     });
 
     it.each([
@@ -108,7 +116,7 @@ describe("getStationConditions", () => {
         mockFetchLatestReadingByStation.mockResolvedValue(record);
 
         expect(await load()).toBeNull();
-        expect(mockRequests.fetchFrostLevel).not.toHaveBeenCalled();
+        expect(mockRequests.fetchStationFrost).not.toHaveBeenCalled();
         expect(mockRequests.fetchEnvironment).not.toHaveBeenCalled();
     });
 
@@ -120,7 +128,7 @@ describe("getStationConditions", () => {
 
     it.each([
         ["fetchStationForecast", { forecast: null }],
-        ["fetchFrostLevel", { frostLevel: null }],
+        ["fetchStationFrost", { frostNights: [] }],
         ["fetchEnvironment", { environment: { uvIndex: null, airQualityIndex: null } }],
     ] as const)("keeps the reading and logs when %s fails", async (method, expected) => {
         mockRequests[method].mockRejectedValue(new Error("offline"));
@@ -151,7 +159,7 @@ describe("getStationReading", () => {
 
         expect(await getStationReading("el", 14)).toMatchObject({ name: "Αγία Μαρίνα" });
         expect(mockRequests.fetchStationForecast).not.toHaveBeenCalled();
-        expect(mockRequests.fetchFrostLevel).not.toHaveBeenCalled();
+        expect(mockRequests.fetchStationFrost).not.toHaveBeenCalled();
         expect(mockRequests.fetchEnvironment).not.toHaveBeenCalled();
     });
 

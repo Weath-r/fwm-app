@@ -1,11 +1,16 @@
 import {
     EnvironmentSchema,
-    FrostSchema,
     MonthlyHistorySchema,
+    StationFrostSchema,
     StationSchema,
 } from "@/schemas/Stations";
 import { fetchItems } from "@/services/directus";
-import type { EnvironmentalData, StationResponse, WeatherHistoricalData } from "@/types";
+import type {
+    EnvironmentalData,
+    StationFrostRecord,
+    StationResponse,
+    WeatherHistoricalData,
+} from "@/types";
 
 export const fetchStations = (next?: NextFetchRequestConfig): Promise<StationResponse[]> =>
     fetchItems("weather_stations", StationSchema, {
@@ -13,14 +18,18 @@ export const fetchStations = (next?: NextFetchRequestConfig): Promise<StationRes
         next,
     });
 
-export const fetchFrostLevel = async (municipalityId: number): Promise<number | null> => {
-    const [frost] = await fetchItems("frost_data", FrostSchema, {
-        filter: { frost_location_id: { municipality_id: { _eq: municipalityId } } },
-        sort: "-date_created",
-        limit: 1,
+export const fetchStationFrost = (
+    stationId: number,
+    fromNight: string
+): Promise<StationFrostRecord[]> =>
+    fetchItems("station_frost_forecasts", StationFrostSchema, {
+        filter: {
+            station_id: { _eq: stationId },
+            night_date: { _gte: fromNight },
+            frost_level: { _gt: 0 },
+        },
+        sort: "night_date",
     });
-    return frost?.frost_level ?? null;
-};
 
 export const fetchEnvironment = (clusterId: number): Promise<EnvironmentalData[]> =>
     fetchItems("environmental_data", EnvironmentSchema, {
